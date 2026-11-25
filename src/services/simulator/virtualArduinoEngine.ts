@@ -92,6 +92,44 @@ void loop() {
 }`,
   },
   {
+    id: 'memory_game',
+    titleAr: 'بطولة تحدّي الذاكرة: 4 ألوان وفرصة الإنقاذ (الأسبوع 2)',
+    titleEn: '4-Color Memory Challenge & Second Chance (Week 2)',
+    weekRef: 2,
+    descriptionAr: 'تخزين تسلسل الـ 4 ألوان (أحمر D6، أخضر D7، أزرق D8، أصفر D10) وعرضها مع فرصة الإنقاذ ووميض النقاط!',
+    code: `const int BTN_PINS[4] = {2, 3, 4, 5};     // 🔴 🟢 🔵 🟡
+const int LED_PINS[4] = {6, 7, 8, 10};    // 🔴 🟢 🔵 🟡
+const int TONES[4]    = {330, 440, 554, 659};
+const int BUZZER_PIN  = 9;
+int p1Score = 0, p2Score = 0;
+
+void setup() {
+  for (int i = 0; i < 4; i++) {
+    pinMode(BTN_PINS[i], INPUT_PULLUP);
+    pinMode(LED_PINS[i], OUTPUT);
+  }
+  pinMode(BUZZER_PIN, OUTPUT);
+  randomSeed(analogRead(A0));
+
+  // وميض ترحيبي بالألوان الـ 4 لتأكيد جاهزية اللعبة
+  for (int i = 0; i < 4; i++) {
+    digitalWrite(LED_PINS[i], HIGH);
+    tone(BUZZER_PIN, TONES[i], 120);
+    delay(150);
+    digitalWrite(LED_PINS[i], LOW);
+  }
+}
+
+void loop() {
+  // عرض التسلسل تلقائياً: 🔴 -> 🟢 -> 🔵 -> 🟡
+  digitalWrite(6, HIGH); tone(9, 330, 180); delay(350); digitalWrite(6, LOW);
+  digitalWrite(7, HIGH); tone(9, 440, 180); delay(350); digitalWrite(7, LOW);
+  digitalWrite(8, HIGH); tone(9, 554, 180); delay(350); digitalWrite(8, LOW);
+  digitalWrite(10, HIGH); tone(9, 659, 180); delay(350); digitalWrite(10, LOW);
+  delay(1200);
+}`,
+  },
+  {
     id: 'servo_sweep',
     titleAr: 'دوران محرك السيرفو الذكي (Servo Sweep)',
     titleEn: 'Smart Servo Sweep (Week 13)',
@@ -304,9 +342,10 @@ export class VirtualArduinoRuntime {
       const state = digitalWriteMatch[2] as PinState;
       if (this.state.pins[pin]) {
         this.state.pins[pin].state = state;
-        if (pin === 4 || pin === 5 || pin === 8) {
+        if ((pin >= 4 && pin <= 8) || pin === 10) {
           if (state === 'HIGH') {
-            soundFx.playTone(pin === 4 ? 880 : pin === 5 ? 660 : 770, 80, 'sine');
+            const freqMap: Record<number, number> = { 4: 880, 5: 660, 6: 330, 7: 440, 8: 554, 10: 659 };
+            soundFx.playTone(freqMap[pin] || 660, 120, 'sine');
           }
         }
       }

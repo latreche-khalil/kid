@@ -17,7 +17,7 @@ export const AdventureMap: React.FC<AdventureMapProps> = ({ activeProfile, onSel
   const [selectedMonth, setSelectedMonth] = useState<number | 'all'>('all');
 
   const completedWeeks = activeProfile.progress.completedWeeks || [];
-  const currentWeek = activeProfile.progress.currentWeek || 1;
+  const currentWeek = activeProfile.progress.currentWeek || 2;
 
   const visibleWorlds = WORLDS_DATA.filter(
     (world) => selectedMonth === 'all' || world.month === selectedMonth

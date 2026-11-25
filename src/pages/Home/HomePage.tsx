@@ -18,8 +18,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigateToMap,
   onNavigateToLesson,
 }) => {
-  const currentWeek = activeProfile.progress.currentWeek || 1;
-  const currentLesson = LESSONS_DATA.find((l) => l.week === currentWeek) || LESSONS_DATA[0];
+  const currentWeek = activeProfile.progress.currentWeek || 2;
+  const currentLesson = LESSONS_DATA.find((l) => l.week === currentWeek) || LESSONS_DATA[1] || LESSONS_DATA[0];
   const currentWorld = WORLDS_DATA.find((w) => w.id === currentLesson.worldId) || WORLDS_DATA[0];
 
   const completedCount = activeProfile.progress.completedWeeks.length;

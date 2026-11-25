@@ -21,15 +21,17 @@ export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
     'اضغط "شغّل المراقبة" ثم حاول الضغط على زر أحد اللاعبين قبل انتهاء الـ 3 ثوانٍ.'
   );
 
-  // Week 2 state: Single concept — saving & changing a variable value
-  const [scoreVar, setScoreVar] = useState<number>(0);
+  // Week 2 state: Arrays + Random + Loops (Memory sequence)
+  const [memorySeq, setMemorySeq] = useState<number[]>([0, 1]);
+  const [activeFlashIdx, setActiveFlashIdx] = useState<number | null>(null);
 
   useEffect(() => {
     setIsMonitoring(false);
     setElapsedMs(0);
     setP1Held(false);
     setP2Held(false);
-    setScoreVar(0);
+    setMemorySeq([0, 1]);
+    setActiveFlashIdx(null);
   }, [lesson.week]);
 
   useEffect(() => {
@@ -228,8 +230,35 @@ export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
     );
   }
 
-  // Week 2: Single Concept — Variables (saving and changing a value)
+  // Week 2: Arrays + Random + Loops — Interactive 4-Color Memory Array Sequence
   if (lesson.week === 2) {
+    const colorDefs = [
+      { id: 0, label: 'أحمر 🔴', bg: 'bg-rose-500 text-white border-rose-600', tone: 330 },
+      { id: 1, label: 'أخضر 🟢', bg: 'bg-emerald-500 text-white border-emerald-600', tone: 440 },
+      { id: 2, label: 'أزرق 🔵', bg: 'bg-blue-500 text-white border-blue-600', tone: 554 },
+      { id: 3, label: 'أصفر 🟡', bg: 'bg-amber-400 text-slate-950 border-amber-500', tone: 659 },
+    ];
+
+    const playArraySequence = () => {
+      soundFx.playClick();
+      memorySeq.forEach((colorIdx, i) => {
+        setTimeout(() => {
+          setActiveFlashIdx(i);
+          soundFx.playTone(colorDefs[colorIdx].tone, 220, 'sine');
+        }, i * 520);
+        setTimeout(() => {
+          setActiveFlashIdx(null);
+        }, i * 520 + 360);
+      });
+    };
+
+    const addRandomColor = () => {
+      if (memorySeq.length >= 6) return;
+      const next = Math.floor(Math.random() * 4);
+      soundFx.playTone(colorDefs[next].tone, 140, 'sine');
+      setMemorySeq((prev) => [...prev, next]);
+    };
+
     return (
       <div className="max-w-3xl mx-auto rounded-3xl bg-white border border-slate-200/90 shadow-card p-5 sm:p-7 space-y-5 animate-lab-enter">
         <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
@@ -238,71 +267,85 @@ export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
               <CharacterAvatar character="brainy" size="sm" />
             </div>
             <div>
-              <span className="text-[11px] font-black text-[#6388D8] block">مفهوم واحد واضح 💡</span>
-              <h2 className="text-lg sm:text-xl font-black text-[#203447]">ما هو المتغير (Variable)؟</h2>
+              <span className="text-[11px] font-black text-[#6388D8] block">مفهوم واضح 💡</span>
+              <h2 className="text-lg sm:text-xl font-black text-[#203447]">كيف تحفظ المصفوفة (Array) تسلسل الألوان الـ 4؟</h2>
             </div>
           </div>
           <SpeakButton
             compact
-            text="يريد روبو حفظ نتيجة اللاعب أثناء اللعب. جرّب تغيير قيمة المتغير وشاهد النتيجة."
+            text="المصفوفة تحفظ ترتيب الأضواء الأربعة في خانات مرقمة، والحلقة تعيد تشغيلها بالترتيب واحداً تلو الآخر!"
             labelAr="اسمع الفكرة"
           />
         </div>
 
         <p className="text-sm font-bold text-[#203447] bg-[#FAFAF6] p-3.5 rounded-2xl border border-slate-200/80">
-          🎯 الموقف: يريد <span className="text-[#30A89A]">روبو</span> حفظ نتيجة اللاعب وتزويدها كلما ربح جولة!
+          🎯 الموقف: يريد <span className="text-[#30A89A]">روبو</span> حفظ تسلسل الألوان الـ 4: (🔴 أحمر ← 🟢 أخضر ← 🔵 أزرق ← 🟡 أصفر) ليتذكره ويتحقق من إجابات اللاعبين!
         </p>
 
-        {/* Interactive Variable Box */}
+        {/* Interactive Memory Array Visualizer */}
         <div className="rounded-2xl bg-[#FAFAF6] border border-slate-200/90 p-5 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-black text-[#6388D8] font-mono" dir="ltr">
             <Box className="w-3.5 h-3.5" />
-            <span>int score = {scoreVar};</span>
+            <span>int sequence[{memorySeq.length}] = {'{'}{memorySeq.join(', ')}{'}'};</span>
           </div>
 
-          <div className="w-28 h-24 mx-auto rounded-2xl bg-white border-2 border-[#30A89A] shadow-sm flex flex-col items-center justify-center">
-            <span className="text-[10px] font-black text-slate-400 font-mono">score</span>
-            <span className="text-3xl font-black text-[#203447] font-mono">{scoreVar}</span>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            {memorySeq.map((colorIdx, idx) => {
+              const def = colorDefs[colorIdx] || colorDefs[0];
+              const isFlashing = activeFlashIdx === idx;
+              return (
+                <div
+                  key={idx}
+                  className={`w-20 p-2.5 rounded-2xl border-2 transition-all flex flex-col items-center gap-1 ${
+                    isFlashing
+                      ? `${def.bg} scale-110 shadow-lg ring-4 ring-amber-300`
+                      : 'bg-white border-slate-200 text-[#203447]'
+                  }`}
+                >
+                  <span className={`text-[10px] font-mono font-black ${isFlashing ? 'opacity-90' : 'text-slate-400'}`} dir="ltr">
+                    [{idx}]
+                  </span>
+                  <span className="text-xs font-black">{def.label}</span>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             <button
               type="button"
-              onClick={() => {
-                soundFx.playClick();
-                setScoreVar((s) => s + 1);
-              }}
-              className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#30A89A] text-white text-xs font-black shadow-sm"
+              onClick={playArraySequence}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#30A89A] text-white text-xs font-black shadow-sm"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>شغّل الحلقة (for loop)</span>
+            </button>
+            <button
+              type="button"
+              onClick={addRandomColor}
+              disabled={memorySeq.length >= 6}
+              className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#6388D8] disabled:opacity-40 text-white text-xs font-black shadow-sm"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>أضف 1 نقطة (score + 1)</span>
+              <span>أضف لوناً عشوائياً random(0,4)</span>
             </button>
             <button
               type="button"
               onClick={() => {
                 soundFx.playClick();
-                setScoreVar((s) => s + 5);
-              }}
-              className="px-4 py-2 rounded-xl bg-[#6388D8] text-white text-xs font-black shadow-sm"
-            >
-              +5 مكافأة
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundFx.playClick();
-                setScoreVar(0);
+                setMemorySeq([0, 1, 2, 3]);
+                setActiveFlashIdx(null);
               }}
               className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-[#203447] text-xs font-black"
             >
-              تصفير (0)
+              عرض الـ 4 ألوان
             </button>
           </div>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-[#30A89A]/10 border border-[#30A89A]/35 flex items-center gap-2.5 text-xs sm:text-sm font-black text-[#203447]">
           <Lightbulb className="w-4 h-4 text-[#30A89A] shrink-0" />
-          <span>الاستنتاج: المتغير هو صندوق باسمٍ محفوظ في الذاكرة يحمل رقماً يمكننا قراءته وتغييره!</span>
+          <span>الاستنتاج: المصفوفة تحفظ ترتيب الألوان الـ 4، والمتغيرات (p1Score / p2Score) تحفظ نقاط كل متنافس!</span>
         </div>
       </div>
     );

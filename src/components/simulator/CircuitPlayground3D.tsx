@@ -17,13 +17,14 @@ import { soundFx } from '../../services/sound/webAudio';
 import { CharacterAvatar } from '../characters/CharacterAvatars';
 import { SpeakButton } from '../common/SpeakButton';
 
-export type CircuitProjectId = 'reaction' | 'ultrasonic' | 'servo' | 'motor';
+export type CircuitProjectId = 'reaction' | 'memory' | 'ultrasonic' | 'servo' | 'motor';
 
 interface CircuitPlayground3DProps {
   lessonWeek?: number;
 }
 
 function getProjectFromWeek(week?: number): CircuitProjectId {
+  if (week === 2) return 'memory';
   if (week === 12) return 'ultrasonic';
   if (week === 13) return 'servo';
   if (week === 14) return 'motor';
@@ -122,6 +123,97 @@ const REACTION_ASSEMBLY_STEPS: AssemblyStep[] = [
   }
 ];
 
+const MEMORY_ASSEMBLY_STEPS: AssemblyStep[] = [
+  {
+    step: 0,
+    titleAr: 'تجهيز Arduino Uno ولوحة التجارب',
+    componentAr: 'لوحة Arduino UNO R3 + Breadboard',
+    wireColor: 'بدون أسلاك',
+    fromPin: '-',
+    toLocation: 'قاعدة التجارب',
+    codeLine: 'int sequence[20]; // مصفوفة حفظ تسلسل الألوان الأربعة\nvoid setup() {\n  for(int i=0; i<4; i++) pinMode(LED_PINS[i], OUTPUT);\n}',
+    instructionAr: 'ضع لوحة Arduino Uno على اليسار ولوحة التجارب على اليمين لتثبيت الألوان الأربعة والأزرار الأربعة.',
+    sparkyTipAr: 'لعبة تحدّي الذاكرة تستخدم مصفوفة لحفظ تسلسل الأضواء: أحمر 🔴، أخضر 🟢، أزرق 🔵، وأصفر 🟡!'
+  },
+  {
+    step: 1,
+    titleAr: 'توصيل خط السالب المشترك (GND)',
+    componentAr: 'سلك أسود (GND)',
+    wireColor: 'أسود (Black)',
+    fromPin: 'Arduino GND',
+    toLocation: 'الخط الأزرق السالب (-) في Breadboard',
+    codeLine: '// الخط السالب المشترك للأزرار الـ 4 واللمبات الـ 4 والطنان:\n// Arduino GND ---> Breadboard (-)',
+    instructionAr: 'وصّل سلكاً أسود من منفذ GND إلى الخط السالب (-) لكي تكتمل الدارة لكل المصابيح والأزرار.',
+    sparkyTipAr: 'تنظيم السالب المشترك يجعل الأسلاك مرتبة ويسهل اكتشاف أي خطأ.'
+  },
+  {
+    step: 2,
+    titleAr: 'تركيب الأحمر: زر (D2) + لمبة حمراء ومقاومة 220Ω (D6)',
+    componentAr: 'زر أحمر + LED أحمر + مقاومة 220Ω',
+    wireColor: 'أحمر (D2 للزر، D6 للمصباح)',
+    fromPin: 'D2 & D6',
+    toLocation: 'اللون الأحمر 🔴',
+    codeLine: 'pinMode(2, INPUT_PULLUP); // زر أحمر\npinMode(6, OUTPUT);       // مصباح أحمر',
+    instructionAr: 'ضع الزر الأحمر ووصّله بـ D2 والسالب، ثم ركّب اللمبة الحمراء بجانبه إلى D6 ومقاومة 220Ω للسالب.',
+    sparkyTipAr: 'هذا هو اللون رقم [0] في مصفوفة sequence[]!'
+  },
+  {
+    step: 3,
+    titleAr: 'تركيب الأخضر: زر (D3) + لمبة خضراء ومقاومة 220Ω (D7)',
+    componentAr: 'زر أخضر + LED أخضر + مقاومة 220Ω',
+    wireColor: 'أخضر (D3 للزر، D7 للمصباح)',
+    fromPin: 'D3 & D7',
+    toLocation: 'اللون الأخضر 🟢',
+    codeLine: 'pinMode(3, INPUT_PULLUP); // زر أخضر\npinMode(7, OUTPUT);       // مصباح أخضر',
+    instructionAr: 'ضع الزر الأخضر ووصّله بـ D3 والسالب، ثم ركّب اللمبة الخضراء بجانبه إلى D7 ومقاومة 220Ω للسالب.',
+    sparkyTipAr: 'هذا هو اللون رقم [1] في مصفوفة sequence[]!'
+  },
+  {
+    step: 4,
+    titleAr: 'تركيب الأزرق: زر (D4) + لمبة زرقاء ومقاومة 220Ω (D8)',
+    componentAr: 'زر أزرق + LED أزرق + مقاومة 220Ω',
+    wireColor: 'أزرق (D4 للزر، D8 للمصباح)',
+    fromPin: 'D4 & D8',
+    toLocation: 'اللون الأزرق 🔵',
+    codeLine: 'pinMode(4, INPUT_PULLUP); // زر أزرق\npinMode(8, OUTPUT);       // مصباح أزرق',
+    instructionAr: 'ضع الزر الأزرق ووصّله بـ D4 والسالب، ثم ركّب اللمبة الزرقاء بجانبه إلى D8 ومقاومة 220Ω للسالب.',
+    sparkyTipAr: 'هذا هو اللون رقم [2] في مصفوفة sequence[]!'
+  },
+  {
+    step: 5,
+    titleAr: 'تركيب الأصفر: زر (D5) + لمبة صفراء ومقاومة 220Ω (D10)',
+    componentAr: 'زر أصفر + LED أصفر + مقاومة 220Ω',
+    wireColor: 'أصفر (D5 للزر، D10 للمصباح)',
+    fromPin: 'D5 & D10',
+    toLocation: 'اللون الأصفر 🟡',
+    codeLine: 'pinMode(5, INPUT_PULLUP); // زر أصفر\npinMode(10, OUTPUT);      // مصباح أصفر (D10)',
+    instructionAr: 'ضع الزر الأصفر ووصّله بـ D5 والسالب، ثم ركّب اللمبة الصفراء بجانبه إلى D10 ومقاومة 220Ω للسالب.',
+    sparkyTipAr: 'هذا هو اللون رقم [3]! نستخدم D10 لأن D9 محجوز للطنان الصوتي!'
+  },
+  {
+    step: 6,
+    titleAr: 'تركيب الطنان الصوتي (Buzzer - D9)',
+    componentAr: 'طنان صوتي (Buzzer)',
+    wireColor: 'برتقالي لـ D9 + أسود للسالب',
+    fromPin: 'Arduino D9',
+    toLocation: 'الطرف الموجب (+) للطنان',
+    codeLine: 'pinMode(9, OUTPUT);\ntone(9, COLOR_TONES[c], 250); // نغمة لكل لون!',
+    instructionAr: 'ثبّت الطنان الصوتي ووصّله بالمنفذ D9 ليصدر نغمة لكل لون وصوت خطأ ونغمة النصر.',
+    sparkyTipAr: 'كل لون له نغمة مميزة تساعدك على تذكّر التسلسل بدقة!'
+  },
+  {
+    step: 7,
+    titleAr: 'اكتمال بطولة تحدّي الذاكرة (4 ألوان)!',
+    componentAr: 'الدارة كاملة: 4 أزرار + 4 لمبات + طنان',
+    wireColor: 'مكتمل بالكامل',
+    fromPin: 'D2-D8, D10 & D9',
+    toLocation: 'Memory Challenge 4-Colors 3D',
+    codeLine: 'sequence[level] = random(0, 4);\nshowSequence(level);\nblinkScore(winner, score);',
+    instructionAr: 'اكتملت دارة البطولة بـ 4 ألوان وبدون شاشة تسلسلية! اضغط "ابدأ التحدي" بالأسفل وتناوب مع صديقك.',
+    sparkyTipAr: 'الفائز هو من يتذكر أطول تسلسل، والمصباح سيومض بعدد نقاطه ثم يعزف لحن النصر! 🏆'
+  }
+];
+
 export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lessonWeek }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
@@ -145,6 +237,15 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
   const [yellowLedLit, setYellowLedLit] = useState<boolean>(false);
   const [redLedLit, setRedLedLit] = useState<boolean>(false);
 
+  // Week 2: Memory Challenge (Simon Says 1P / 2P Turn-Based) States
+  const [memPhase, setMemPhase] = useState<'idle' | 'showing' | 'input' | 'lost' | 'match_over'>('idle');
+  const [memSequence, setMemSequence] = useState<number[]>([]);
+  const [memStepIdx, setMemStepIdx] = useState<number>(0);
+  const [memActivePlayer, setMemActivePlayer] = useState<1 | 2>(1);
+  const [memP1Best, setMemP1Best] = useState<number>(0);
+  const [memP2Best, setMemP2Best] = useState<number>(0);
+  const [memMessage, setMemMessage] = useState<string>('اضغط "ابدأ تحدّي الذاكرة" وراقب ترتيب الأضواء ثم أعد الضغط بنفس الترتيب!');
+
   // Other Projects Interactive States
   const [distanceCm, setDistanceCm] = useState<number>(45);
   const [servoAngleDeg, setServoAngleDeg] = useState<number>(90);
@@ -163,6 +264,9 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
   const redPointLightRef = useRef<THREE.PointLight | null>(null);
   const yellowBtnCapRef = useRef<THREE.Mesh | null>(null);
   const redBtnCapRef = useRef<THREE.Mesh | null>(null);
+  const memLedBulbsRef = useRef<(THREE.Mesh | null)[]>([null, null, null, null]);
+  const memPointLightsRef = useRef<(THREE.PointLight | null)[]>([null, null, null, null]);
+  const memBtnCapsRef = useRef<(THREE.Mesh | null)[]>([null, null, null, null]);
   const buzzerMeshRef = useRef<THREE.Mesh | null>(null);
   const servoArmRef = useRef<THREE.Group | null>(null);
   const fanPropellerRef = useRef<THREE.Mesh | null>(null);
@@ -170,16 +274,25 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
 
   // Timing & Live State Refs (for accurate keyboard & callback handling)
   const waitTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const memTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const signalStartTimeRef = useRef<number>(0);
   const gameStateRef = useRef<'idle' | 'waiting' | 'ready' | 'result' | 'false_start'>('idle');
   gameStateRef.current = gameState;
+  const memPhaseRef = useRef<'idle' | 'showing' | 'input' | 'lost' | 'match_over'>('idle');
+  memPhaseRef.current = memPhase;
+
+  const clearMemTimers = useCallback(() => {
+    memTimersRef.current.forEach((t) => clearTimeout(t));
+    memTimersRef.current = [];
+  }, []);
 
   // Clear timeouts on unmount
   useEffect(() => {
     return () => {
       if (waitTimeoutRef.current) clearTimeout(waitTimeoutRef.current);
+      clearMemTimers();
     };
-  }, []);
+  }, [clearMemTimers]);
 
   // Update 3D Yellow LED Visuals
   const set3DYellowLed = useCallback((isOn: boolean) => {
@@ -369,6 +482,158 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
     setGameMessage('تم تصفير النتيجة! اضغطا "ابدأ السباق" لجولة جديدة');
   };
 
+  // ================= WEEK 2: 3D MEMORY CHALLENGE HANDLERS =================
+  const MEM_COLORS = [
+    { hex: 0xef4444, offHex: 0x551111, emissiveHex: 0xff2222, tone: 330, nameAr: 'الأحمر 🔴' },
+    { hex: 0x10b981, offHex: 0x0b4430, emissiveHex: 0x22ff88, tone: 440, nameAr: 'الأخضر 🟢' },
+    { hex: 0x3b82f6, offHex: 0x112b55, emissiveHex: 0x4499ff, tone: 554, nameAr: 'الأزرق 🔵' },
+    { hex: 0xfacc15, offHex: 0x554400, emissiveHex: 0xffe033, tone: 659, nameAr: 'الأصفر 🟡' },
+  ];
+
+  const set3DMemoryLed = useCallback((colorIdx: number, isOn: boolean) => {
+    const bulb = memLedBulbsRef.current[colorIdx];
+    const light = memPointLightsRef.current[colorIdx];
+    const cfg = MEM_COLORS[colorIdx];
+    if (bulb && light && cfg) {
+      const mat = bulb.material as THREE.MeshStandardMaterial;
+      if (isOn) {
+        mat.color.setHex(cfg.hex);
+        mat.emissive.setHex(cfg.emissiveHex);
+        mat.emissiveIntensity = 2.6;
+        light.intensity = 3.2;
+      } else {
+        mat.color.setHex(cfg.offHex);
+        mat.emissive.setHex(0x000000);
+        mat.emissiveIntensity = 0;
+        light.intensity = 0;
+      }
+    }
+  }, []);
+
+  const play3DMemorySequence = useCallback(
+    (seq: number[]) => {
+      clearMemTimers();
+      memPhaseRef.current = 'showing';
+      setMemPhase('showing');
+      setMemStepIdx(0);
+      setMemMessage(`👀 راقب تسلسل الأضواء (المستوى ${seq.length})...`);
+
+      seq.forEach((cIdx, step) => {
+        const t1 = setTimeout(() => {
+          set3DMemoryLed(cIdx, true);
+          soundFx.playTone(MEM_COLORS[cIdx].tone, 240, 'sine');
+        }, step * 620 + 250);
+        const t2 = setTimeout(() => {
+          set3DMemoryLed(cIdx, false);
+        }, step * 620 + 520);
+        memTimersRef.current.push(t1, t2);
+      });
+
+      const tDone = setTimeout(() => {
+        memPhaseRef.current = 'input';
+        setMemPhase('input');
+        setMemMessage(`🎮 دورك! اضغط على الأزرار الـ 3 بنفس الترتيب (${seq.length} ألوان)!`);
+      }, seq.length * 620 + 360);
+      memTimersRef.current.push(tDone);
+    },
+    [clearMemTimers, set3DMemoryLed]
+  );
+
+  const handleStartMemory = useCallback(
+    (playerNum: 1 | 2 = memActivePlayer) => {
+      soundFx.playClick();
+      clearMemTimers();
+      [0, 1, 2, 3].forEach((i) => set3DMemoryLed(i, false));
+      setMemActivePlayer(playerNum);
+      const initialSeq = [0]; // يبدأ بالأحمر كما في المثال ثم يتوسع عشوائياً
+      setMemSequence(initialSeq);
+      play3DMemorySequence(initialSeq);
+    },
+    [clearMemTimers, memActivePlayer, play3DMemorySequence, set3DMemoryLed]
+  );
+
+  const handleResetMemoryMatch = useCallback(() => {
+    soundFx.playClick();
+    clearMemTimers();
+    [0, 1, 2, 3].forEach((i) => set3DMemoryLed(i, false));
+    memPhaseRef.current = 'idle';
+    setMemPhase('idle');
+    setMemSequence([]);
+    setMemStepIdx(0);
+    setMemActivePlayer(1);
+    setMemP1Best(0);
+    setMemP2Best(0);
+    setMemMessage('تمت الإعادة! يبدأ اللاعب 1 تحدّي الذاكرة.');
+  }, [clearMemTimers, set3DMemoryLed]);
+
+  const handleMemoryButtonPress = useCallback(
+    (colorIdx: 0 | 1 | 2 | 3) => {
+      const cap = memBtnCapsRef.current[colorIdx];
+      if (cap) {
+        cap.position.y = 0.42;
+        setTimeout(() => {
+          if (cap) cap.position.y = 0.58;
+        }, 160);
+      }
+
+      set3DMemoryLed(colorIdx, true);
+      soundFx.playTone(MEM_COLORS[colorIdx].tone, 180, 'sine');
+      const tOff = setTimeout(() => set3DMemoryLed(colorIdx, false), 190);
+      memTimersRef.current.push(tOff);
+
+      if (memPhaseRef.current !== 'input') return;
+
+      const expected = memSequence[memStepIdx];
+      if (colorIdx !== expected) {
+        soundFx.playFalseStartBuzz();
+        const completed = memSequence.length - 1;
+        if (memActivePlayer === 1) {
+          setMemP1Best(completed);
+          memPhaseRef.current = 'lost';
+          setMemPhase('lost');
+          setMemMessage(
+            `❌ أخطأ اللاعب 1 عند المستوى ${memSequence.length} (أتمّ ${completed} مستويات)! الآن دور اللاعب 2 🔁`
+          );
+        } else {
+          setMemP2Best(completed);
+          memPhaseRef.current = 'match_over';
+          setMemPhase('match_over');
+          if (completed > memP1Best) {
+            soundFx.playVictoryFanfare();
+            confetti({ particleCount: 55, spread: 70, origin: { y: 0.7 } });
+            setMemMessage(`🏆 فاز اللاعب 2! وصل إلى ${completed} مستويات مقابل ${memP1Best} للاعب 1!`);
+          } else if (memP1Best > completed) {
+            soundFx.playVictoryFanfare();
+            confetti({ particleCount: 55, spread: 70, origin: { y: 0.7 } });
+            setMemMessage(`🏆 فاز اللاعب 1! وصل إلى ${memP1Best} مستويات مقابل ${completed} للاعب 2!`);
+          } else {
+            setMemMessage(`🤝 تعادل رائع! كلاكما تذكّر ${completed} مستويات!`);
+          }
+        }
+        return;
+      }
+
+      const nextStep = memStepIdx + 1;
+      if (nextStep === memSequence.length) {
+        soundFx.playSuccessChime();
+        const completed = memSequence.length;
+        if (memActivePlayer === 1 && completed > memP1Best) setMemP1Best(completed);
+        if (memActivePlayer === 2 && completed > memP2Best) setMemP2Best(completed);
+
+        const nextSeq = [...memSequence, Math.floor(Math.random() * 4)];
+        setMemSequence(nextSeq);
+        memPhaseRef.current = 'showing';
+        setMemPhase('showing');
+        setMemMessage(`✅ أحسنت! نجحت في المستوى ${completed} — نستعد للمستوى ${nextSeq.length}!`);
+        const tNext = setTimeout(() => play3DMemorySequence(nextSeq), 850);
+        memTimersRef.current.push(tNext);
+      } else {
+        setMemStepIdx(nextStep);
+      }
+    },
+    [memActivePlayer, memP1Best, memP2Best, memSequence, memStepIdx, play3DMemorySequence, set3DMemoryLed]
+  );
+
   // Reset Camera View
   const resetCamera = () => {
     soundFx.playClick();
@@ -382,9 +647,11 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
     }
   };
 
+  const activeAssemblySteps = activeProject === 'memory' ? MEMORY_ASSEMBLY_STEPS : REACTION_ASSEMBLY_STEPS;
+
   // Step Forward / Backward
   const handleNextStep = () => {
-    if (currentStep < REACTION_ASSEMBLY_STEPS.length - 1) {
+    if (currentStep < activeAssemblySteps.length - 1) {
       soundFx.playClick();
       setCurrentStep(currentStep + 1);
     }
@@ -809,6 +1076,145 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
           new THREE.Vector3(0.3, 0.6, -1.8)
         ], 0x1e293b);
       }
+    } else if (activeProject === 'memory') {
+      // ----------------- WEEK 2: MEMORY CHALLENGE (4 LEDs + 4 Buttons + Buzzer) -----------------
+      // STEP 1: Main GND Wire
+      if (currentStep >= 1) {
+        createCurvedWire([
+          new THREE.Vector3(-3.2, 0.7, 0.8),
+          new THREE.Vector3(-1.0, 2.2, 0.4),
+          new THREE.Vector3(0.3, 0.6, 0.0)
+        ], 0x1e293b);
+      }
+
+      const memChannels = [
+        { idx: 0, stepReq: 2, z: -2.0, hex: 0xef4444, offHex: 0x551111, btnPinZ: 0.4, ledPinZ: -0.6 }, // Red D2/D6
+        { idx: 1, stepReq: 3, z: 0.4,  hex: 0x10b981, offHex: 0x0b4430, btnPinZ: 0.1, ledPinZ: -0.9 }, // Green D3/D7
+        { idx: 2, stepReq: 4, z: 2.8,  hex: 0x3b82f6, offHex: 0x112b55, btnPinZ: -0.2, ledPinZ: -1.2 }, // Blue D4/D8
+        { idx: 3, stepReq: 5, z: 5.2,  hex: 0xfacc15, offHex: 0x554400, btnPinZ: -0.5, ledPinZ: -1.5 }, // Yellow D5/D10
+      ];
+
+      memChannels.forEach((ch) => {
+        if (currentStep < ch.stepReq) return;
+
+        // 1. Push Button on right
+        const btnGroup = new THREE.Group();
+        btnGroup.position.set(4.8, 0.52, ch.z);
+        circuitGroup.add(btnGroup);
+
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.4, 1.15), plasticBlackMat);
+        body.position.y = 0.2;
+        btnGroup.add(body);
+
+        const cap = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.38, 0.38, 0.38, 20),
+          new THREE.MeshStandardMaterial({ color: ch.hex, roughness: 0.3 })
+        );
+        cap.position.y = 0.58;
+        btnGroup.add(cap);
+        memBtnCapsRef.current[ch.idx] = cap;
+
+        // Button Signal Wire -> Arduino D2/D3/D4
+        createCurvedWire([
+          new THREE.Vector3(-3.2, 0.7, ch.btnPinZ),
+          new THREE.Vector3(0.6, 2.5, ch.z - 0.3),
+          new THREE.Vector3(4.8, 0.7, ch.z - 0.5)
+        ], ch.hex);
+
+        // Button GND Wire -> GND Rail
+        createCurvedWire([
+          new THREE.Vector3(4.8, 0.6, ch.z + 0.55),
+          new THREE.Vector3(2.6, 1.0, ch.z + 0.55),
+          new THREE.Vector3(0.3, 0.6, ch.z + 0.55)
+        ], 0x1e293b);
+
+        // 2. Matching LED beside Button
+        const ledGroup = new THREE.Group();
+        ledGroup.position.set(2.2, 0.52, ch.z);
+        circuitGroup.add(ledGroup);
+
+        const legGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.6, 8);
+        const leg1 = new THREE.Mesh(legGeo, metalMat);
+        leg1.position.set(-0.15, 0.3, 0);
+        ledGroup.add(leg1);
+        const leg2 = new THREE.Mesh(legGeo, metalMat);
+        leg2.position.set(0.15, 0.3, 0);
+        ledGroup.add(leg2);
+
+        const bulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.42, 24, 24),
+          new THREE.MeshStandardMaterial({
+            color: ch.offHex,
+            emissive: 0x000000,
+            emissiveIntensity: 0,
+            roughness: 0.2,
+            transparent: true,
+            opacity: 0.95,
+          })
+        );
+        bulb.position.set(0, 0.85, 0);
+        bulb.scale.set(1, 1.38, 1);
+        ledGroup.add(bulb);
+        memLedBulbsRef.current[ch.idx] = bulb;
+
+        const light = new THREE.PointLight(ch.hex, 0, 6);
+        light.position.set(0, 1.2, 0);
+        ledGroup.add(light);
+        memPointLightsRef.current[ch.idx] = light;
+
+        // 220Ω Resistor
+        const resistor = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.15, 0.15, 1.0, 16),
+          new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5 })
+        );
+        resistor.rotation.x = Math.PI / 2;
+        resistor.position.set(1.2, 0.65, ch.z);
+        circuitGroup.add(resistor);
+
+        // Resistor -> GND
+        createCurvedWire([
+          new THREE.Vector3(1.2, 0.6, ch.z - 0.5),
+          new THREE.Vector3(0.8, 0.9, ch.z - 0.5),
+          new THREE.Vector3(0.3, 0.6, ch.z - 0.5)
+        ], 0x1e293b);
+
+        // Arduino Pin D5/D6/D7 -> LED (+)
+        createCurvedWire([
+          new THREE.Vector3(-3.2, 0.7, ch.ledPinZ),
+          new THREE.Vector3(-0.3, 2.3, ch.z - 0.2),
+          new THREE.Vector3(2.2, 0.7, ch.z)
+        ], ch.hex);
+      });
+
+      // STEP 6+: Piezo Buzzer (D9)
+      if (currentStep >= 6) {
+        const buzzerGroup = new THREE.Group();
+        buzzerGroup.position.set(4.8, 0.52, -3.9);
+        circuitGroup.add(buzzerGroup);
+
+        const bMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.85, 24), plasticBlackMat);
+        bMesh.position.y = 0.42;
+        buzzerGroup.add(bMesh);
+        buzzerMeshRef.current = bMesh;
+
+        const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.1, 16), metalMat);
+        hole.position.y = 0.88;
+        buzzerGroup.add(hole);
+
+        // D9 -> Buzzer (+)
+        createCurvedWire([
+          new THREE.Vector3(-3.2, 0.7, -2.1),
+          new THREE.Vector3(0.6, 2.8, -3.5),
+          new THREE.Vector3(4.4, 0.7, -3.9)
+        ], 0xf59e0b);
+
+        // Buzzer (-) -> GND
+        createCurvedWire([
+          new THREE.Vector3(5.2, 0.6, -3.9),
+          new THREE.Vector3(2.8, 1.2, -3.2),
+          new THREE.Vector3(0.3, 0.6, -3.2)
+        ], 0x1e293b);
+      }
     } else if (activeProject === 'ultrasonic') {
       // ----------------- WEEK 12: ULTRASONIC RADAR CIRCUIT -----------------
       // Breadboard ground wire
@@ -1049,7 +1455,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
     soundFx.playTone(200 + val, 30, 'sawtooth');
   };
 
-  const activeStepDetail = REACTION_ASSEMBLY_STEPS[currentStep] || REACTION_ASSEMBLY_STEPS[0];
+  const activeStepDetail = activeAssemblySteps[currentStep] || activeAssemblySteps[0];
 
   return (
     <div className="bg-white rounded-3xl border border-slate-100 shadow-card p-3.5 sm:p-5 md:p-7 space-y-4 sm:space-y-5">
@@ -1067,8 +1473,8 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
           </div>
         </div>
 
-        {/* Simple Assembly Mode Toggle (Step-by-step vs Complete) for Reaction Project */}
-        {activeProject === 'reaction' && (
+        {/* Simple Assembly Mode Toggle (Step-by-step vs Complete) for Reaction & Memory Projects */}
+        {(activeProject === 'reaction' || activeProject === 'memory') && (
           <div className="flex items-center gap-1.5 sm:gap-2 bg-amber-50 p-1.5 rounded-2xl border border-amber-200 w-full sm:w-auto">
             <button
               onClick={() => handleSelectStep(0)}
@@ -1084,7 +1490,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
               onClick={() => handleSelectStep(6)}
               className={`flex-1 sm:flex-none px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-black transition-all text-center ${
                 currentStep === 6
-                  ? 'bg-[#FF5B5A] text-white shadow-sm'
+                  ? 'bg-[#30A89A] text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -1104,11 +1510,25 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
               }}
               className={`px-3 py-1.5 rounded-xl transition-all ${
                 activeProject === 'reaction'
-                  ? 'bg-[#FF5B5A] text-white shadow-coral-glow'
+                  ? 'bg-[#30A89A] text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               🏎️ سرعة الاستجابة
+            </button>
+            <button
+              onClick={() => {
+                soundFx.playClick();
+                setActiveProject('memory');
+                setCurrentStep(6);
+              }}
+              className={`px-3 py-1.5 rounded-xl transition-all ${
+                activeProject === 'memory'
+                  ? 'bg-[#30A89A] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              🧠 تحدّي الذاكرة
             </button>
             <button
               onClick={() => {
@@ -1154,7 +1574,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
       </div>
 
       {/* Clean Progress Indicator when in Step-by-Step mode */}
-      {activeProject === 'reaction' && currentStep < 6 && (
+      {(activeProject === 'reaction' || activeProject === 'memory') && currentStep < 6 && (
         <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-3 flex-1">
             <span className="px-3 py-1 rounded-xl bg-amber-500 text-slate-950 font-black text-xs shrink-0">
@@ -1182,7 +1602,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
               <div className="flex items-center gap-2 bg-white/95 backdrop-blur-md px-2.5 sm:px-3 py-1.5 rounded-2xl border border-slate-200 text-[11px] sm:text-xs text-slate-800 font-bold shadow-sm max-w-full">
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping shrink-0" />
                 <span className="truncate">
-                  {activeProject === 'reaction'
+                  {activeProject === 'reaction' || activeProject === 'memory'
                     ? activeStepDetail.titleAr
                     : 'مختبر تفاعلي حي'}
                 </span>
@@ -1362,6 +1782,106 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
                   </button>
                 </div>
               </div>
+            ) : activeProject === 'memory' ? (
+              <div className="space-y-2.5 sm:space-y-3">
+                {/* 2-Player Turn & Scoreboard */}
+                <div className="flex flex-wrap items-center justify-between text-xs font-bold gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="flex items-center gap-1.5 text-[#30A89A] font-black">
+                      <Trophy className="w-4 h-4 shrink-0 text-[#FFC857]" />
+                      <span>تحدّي الذاكرة (1 ضد 1):</span>
+                    </span>
+                    <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-xl border border-slate-200">
+                      <span className={memActivePlayer === 1 ? 'text-[#30A89A] font-black' : 'text-slate-600'}>
+                        اللاعب 1: {memP1Best}
+                      </span>
+                      <span className="text-slate-300">|</span>
+                      <span className={memActivePlayer === 2 ? 'text-[#6388D8] font-black' : 'text-slate-600'}>
+                        اللاعب 2: {memP2Best}
+                      </span>
+                      <button
+                        onClick={handleResetMemoryMatch}
+                        className="mr-1 text-slate-400 hover:text-slate-700 transition-colors"
+                        title="تصفير المباراة"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <span className="px-3 py-1 rounded-full text-[11px] font-black bg-[#6388D8]/15 text-[#203447] border border-[#6388D8]/30">
+                    المستوى: {memSequence.length > 0 ? memSequence.length : '-'} • دور اللاعب {memActivePlayer}
+                  </span>
+                </div>
+
+                {/* Live Status */}
+                <p className="text-[11px] sm:text-xs text-slate-800 bg-sky-50/90 p-2 sm:p-2.5 rounded-xl border border-sky-200 font-bold text-center">
+                  {memMessage}
+                </p>
+
+                {/* Start / Next Player / Restart Button */}
+                {memPhase === 'idle' && (
+                  <button
+                    onClick={() => handleStartMemory(1)}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#30A89A] hover:bg-[#279185] text-white font-black text-xs sm:text-sm shadow-md transition-all"
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>🧠 ابدأ تحدّي الذاكرة (دور اللاعب 1)</span>
+                  </button>
+                )}
+
+                {memPhase === 'lost' && memActivePlayer === 1 && (
+                  <button
+                    onClick={() => handleStartMemory(2)}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#6388D8] hover:bg-[#4e73c3] text-white font-black text-xs sm:text-sm shadow-md transition-all"
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>🔁 ابدأ دور اللاعب 2 لتحطيم المستوى ({memP1Best})!</span>
+                  </button>
+                )}
+
+                {memPhase === 'match_over' && (
+                  <button
+                    onClick={handleResetMemoryMatch}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#30A89A] hover:bg-[#279185] text-white font-black text-xs sm:text-sm shadow-md transition-all"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>🏆 مباراة جديدة</span>
+                  </button>
+                )}
+
+                {/* 4 Color Push Buttons (Red D2, Green D3, Blue D4, Yellow D5) */}
+                <div className="grid grid-cols-4 gap-2">
+                  <button
+                    onClick={() => handleMemoryButtonPress(0)}
+                    disabled={memPhase === 'showing'}
+                    className="py-2.5 px-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white font-black text-xs shadow-sm active:scale-95 transition-all"
+                  >
+                    🔴 أحمر (D2)
+                  </button>
+                  <button
+                    onClick={() => handleMemoryButtonPress(1)}
+                    disabled={memPhase === 'showing'}
+                    className="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-black text-xs shadow-sm active:scale-95 transition-all"
+                  >
+                    🟢 أخضر (D3)
+                  </button>
+                  <button
+                    onClick={() => handleMemoryButtonPress(2)}
+                    disabled={memPhase === 'showing'}
+                    className="py-2.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-black text-xs shadow-sm active:scale-95 transition-all"
+                  >
+                    🔵 أزرق (D4)
+                  </button>
+                  <button
+                    onClick={() => handleMemoryButtonPress(3)}
+                    disabled={memPhase === 'showing'}
+                    className="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-black text-xs shadow-sm active:scale-95 transition-all"
+                  >
+                    🟡 أصفر (D5)
+                  </button>
+                </div>
+              </div>
             ) : activeProject === 'ultrasonic' ? (
               <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
                 <span className="text-xs font-bold text-slate-700">
@@ -1420,7 +1940,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
                   <h4 className="font-black text-slate-900 text-base">خطوات تركيب مشروعك</h4>
                 </div>
               </div>
-              {activeProject === 'reaction' && (
+              {(activeProject === 'reaction' || activeProject === 'memory') && (
                 <SpeakButton
                   text={`${activeStepDetail.titleAr}. ${activeStepDetail.instructionAr}. ${activeStepDetail.sparkyTipAr}`}
                   labelAr="اسمع الشرح"
@@ -1429,19 +1949,19 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
             </div>
 
             {/* Current Step Wiring Details */}
-            {activeProject === 'reaction' ? (
+            {activeProject === 'reaction' || activeProject === 'memory' ? (
               <div className="space-y-3">
                 {/* Clickable Step Navigator Chips (0..6) */}
                 <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-2xl border border-slate-200">
                   <span className="text-[11px] font-black text-slate-500 ml-1">المراحل:</span>
-                  {REACTION_ASSEMBLY_STEPS.map((s) => (
+                  {activeAssemblySteps.map((s) => (
                     <button
                       key={s.step}
                       onClick={() => handleSelectStep(s.step)}
                       title={s.titleAr}
                       className={`px-2.5 py-1 rounded-xl text-xs font-black transition-all ${
                         currentStep === s.step
-                          ? 'bg-[#FF5B5A] text-white shadow-sm'
+                          ? 'bg-[#30A89A] text-white shadow-sm'
                           : s.step < currentStep
                           ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -1547,7 +2067,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
           </div>
 
           {/* Bottom Stepper Navigation Controls */}
-          {activeProject === 'reaction' && (
+          {(activeProject === 'reaction' || activeProject === 'memory') && (
             <div className="grid grid-cols-2 gap-2.5 pt-4 border-t border-slate-200">
               <button
                 onClick={handlePrevStep}
@@ -1560,8 +2080,8 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
 
               <button
                 onClick={handleNextStep}
-                disabled={currentStep === REACTION_ASSEMBLY_STEPS.length - 1}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#FF5B5A] hover:bg-[#ff4645] disabled:opacity-40 text-white text-xs sm:text-sm font-black shadow-coral-glow transition-all min-h-[44px]"
+                disabled={currentStep === activeAssemblySteps.length - 1}
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#30A89A] hover:bg-[#279185] disabled:opacity-40 text-white text-xs sm:text-sm font-black shadow-teal-glow transition-all min-h-[44px]"
               >
                 <span>أضف القطعة التالية</span>
                 <ChevronLeft className="w-4 h-4 shrink-0" />

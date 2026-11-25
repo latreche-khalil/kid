@@ -15,7 +15,10 @@ export const App: React.FC = () => {
   const [profiles, setProfiles] = useState<StudentProfile[]>(() => storageService.getProfiles());
   const [activeProfile, setActiveProfile] = useState<StudentProfile>(() => storageService.getActiveProfile());
   const [currentTab, setCurrentTab] = useState<string>('home');
-  const [selectedLessonWeek, setSelectedLessonWeek] = useState<number>(1);
+  const [selectedLessonWeek, setSelectedLessonWeek] = useState<number>(() => {
+    const active = storageService.getActiveProfile();
+    return active?.progress?.currentWeek || 2;
+  });
   const [isCreateProfileOpen, setIsCreateProfileOpen] = useState<boolean>(false);
 
   // Dynamic page title for SEO & tab clarity

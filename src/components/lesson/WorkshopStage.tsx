@@ -73,6 +73,29 @@ export const WorkshopStage: React.FC<WorkshopStageProps> = ({ lesson }) => {
               ok: /void\s+setup\s*\(/.test(targetCode) && /void\s+loop\s*\(/.test(targetCode),
             },
           ]
+        : lesson.week === 2
+        ? [
+            {
+              labelAr: 'تخزين تسلسل الألوان الـ 4 في مصفوفة sequence[] وتوليدها عبر random(0, 4)',
+              ok: /sequence\s*\[\s*\w*\s*\]/.test(targetCode) && /random\s*\(\s*0\s*,\s*4\s*\)/.test(targetCode),
+            },
+            {
+              labelAr: 'تهيئة الأزرار الأربعة (D2..D5) بـ INPUT_PULLUP واللمبات الأربع (D6,D7,D8,D10) بـ OUTPUT',
+              ok: /INPUT_PULLUP/.test(targetCode) && /OUTPUT/.test(targetCode),
+            },
+            {
+              labelAr: 'حفظ نقاط اللاعبين (p1Score / p2Score) وفرصة الإنقاذ (Second Chance)',
+              ok: /p1Score/.test(targetCode) && /p2Score/.test(targetCode),
+            },
+            {
+              labelAr: 'وميض النقاط وتتويج الفائز (blinkScore / celebrateWinner)',
+              ok: /blinkScore\s*\(/.test(targetCode) && /celebrateWinner\s*\(/.test(targetCode),
+            },
+            {
+              labelAr: 'جاهز للرفع والتشغيل على لوحة UNO',
+              ok: /void\s+setup\s*\(/.test(targetCode) && /void\s+loop\s*\(/.test(targetCode),
+            },
+          ]
         : [
             { labelAr: 'وجود دالة التهيئة setup()', ok: /void\s+setup\s*\(/.test(targetCode) },
             { labelAr: 'وجود حلقة التكرار loop()', ok: /void\s+loop\s*\(/.test(targetCode) },

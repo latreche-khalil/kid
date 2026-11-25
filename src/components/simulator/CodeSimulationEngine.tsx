@@ -226,7 +226,50 @@ export const CodeSimulationEngine: React.FC<CodeSimulationEngineProps> = ({ week
             </div>
 
             <div className="space-y-2.5">
-
+            {selectedPreset.id === 'memory_game' ? (
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { name: 'الأحمر 🔴', ledPin: 6, btnPin: 2, bgOn: 'bg-rose-500 border-rose-300 shadow-[0_0_15px_#EF4444]', btnBg: 'bg-rose-600 hover:bg-rose-500 text-white' },
+                    { name: 'الأخضر 🟢', ledPin: 7, btnPin: 3, bgOn: 'bg-emerald-500 border-emerald-300 shadow-[0_0_15px_#10B981]', btnBg: 'bg-emerald-600 hover:bg-emerald-500 text-white' },
+                    { name: 'الأزرق 🔵', ledPin: 8, btnPin: 4, bgOn: 'bg-blue-500 border-blue-300 shadow-[0_0_15px_#3B82F6]', btnBg: 'bg-blue-600 hover:bg-blue-500 text-white' },
+                    { name: 'الأصفر 🟡', ledPin: 10, btnPin: 5, bgOn: 'bg-amber-400 border-amber-200 shadow-[0_0_15px_#FACC15]', btnBg: 'bg-amber-400 hover:bg-amber-300 text-slate-950' },
+                  ].map((item) => {
+                    const isLit = boardState.pins[item.ledPin]?.state === 'HIGH';
+                    return (
+                      <div key={item.ledPin} className="p-2.5 rounded-2xl bg-white border border-slate-200 space-y-2 shadow-xs">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div
+                              className={`w-6 h-6 rounded-full border-2 transition-all flex items-center justify-center ${
+                                isLit ? item.bgOn : 'bg-slate-800 border-slate-300'
+                              }`}
+                            >
+                              <Zap className={`w-3 h-3 ${isLit ? 'text-white' : 'text-slate-500'}`} />
+                            </div>
+                            <span className="font-black text-xs text-slate-800">{item.name} (D{item.ledPin})</span>
+                          </div>
+                          <span className="text-[10px] font-bold text-slate-500">
+                            {isLit ? 'مضاء 💡' : 'مطفأ'}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundFx.playClick();
+                            virtualArduinoEngine.pressButton(item.btnPin, 250);
+                          }}
+                          className={`w-full py-1.5 rounded-xl text-[11px] font-black transition-all active:scale-95 ${item.btnBg}`}
+                        >
+                          زر {item.name} (D{item.btnPin})
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <>
             {/* Component 1: Player 1 Yellow (D2 Button + D4 Yellow LED) */}
             <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-2.5 shadow-sm">
               <div className="flex items-center justify-between text-xs font-black text-amber-900 pb-1 border-b border-amber-200/60">
@@ -334,6 +377,8 @@ export const CodeSimulationEngine: React.FC<CodeSimulationEngineProps> = ({ week
                 </div>
               </div>
             </div>
+              </>
+            )}
 
             {/* Component 3 (Early Lessons): D9 Buzzer Indicator */}
             {!showServo && (

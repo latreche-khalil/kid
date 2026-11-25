@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Gamepad2, Lock, RotateCcw, Sparkles, Unlock } from 'lucide-react';
 import { BugHunterGame } from './BugHunterGame';
+import { MemoryChallengeGame } from './MemoryChallengeGame';
 import { CharacterAvatar } from '../characters/CharacterAvatars';
 import { soundFx } from '../../services/sound/webAudio';
 
@@ -50,6 +51,11 @@ export const SmartGameHub: React.FC<SmartGameHubProps> = ({ weekNumber }) => {
         <BugHunterGame />
       </div>
     );
+  }
+
+  // Week 2: Memory Challenge Game (Simon Says 1P / 2P Duel)
+  if (weekNumber === 2) {
+    return <MemoryChallengeGame />;
   }
 
   // Variables: تحكم في القيم

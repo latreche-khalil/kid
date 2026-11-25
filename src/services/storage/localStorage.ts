@@ -12,13 +12,13 @@ const DEFAULT_INITIAL_PROFILES: StudentProfile[] = [
     ageGroup: '10-12',
     joinedDate: '2026-09-01',
     progress: {
-      completedWeeks: [],
-      currentWeek: 1,
-      xp: 45,
-      earnedBadgeIds: [],
-      quizScores: {},
+      completedWeeks: [1],
+      currentWeek: 2,
+      xp: 150,
+      earnedBadgeIds: ['speed-racer'],
+      quizScores: { 1: 100 },
       projects: [],
-      gameHighScores: { bug_hunter: 120 },
+      gameHighScores: { bug_hunter: 120, memory_challenge: 8 },
       lastActive: new Date().toISOString(),
     },
   },
@@ -30,13 +30,13 @@ const DEFAULT_INITIAL_PROFILES: StudentProfile[] = [
     ageGroup: '10-12',
     joinedDate: '2026-09-01',
     progress: {
-      completedWeeks: [],
-      currentWeek: 1,
-      xp: 20,
-      earnedBadgeIds: [],
-      quizScores: {},
+      completedWeeks: [1],
+      currentWeek: 2,
+      xp: 120,
+      earnedBadgeIds: ['speed-racer'],
+      quizScores: { 1: 85 },
       projects: [],
-      gameHighScores: {},
+      gameHighScores: { memory_challenge: 6 },
       lastActive: new Date().toISOString(),
     },
   },
@@ -48,13 +48,13 @@ const DEFAULT_INITIAL_PROFILES: StudentProfile[] = [
     ageGroup: '7-9',
     joinedDate: '2026-09-05',
     progress: {
-      completedWeeks: [],
-      currentWeek: 1,
-      xp: 10,
-      earnedBadgeIds: [],
-      quizScores: {},
+      completedWeeks: [1],
+      currentWeek: 2,
+      xp: 110,
+      earnedBadgeIds: ['speed-racer'],
+      quizScores: { 1: 90 },
       projects: [],
-      gameHighScores: {},
+      gameHighScores: { memory_challenge: 5 },
       lastActive: new Date().toISOString(),
     },
   },
@@ -78,7 +78,28 @@ class StorageService {
         this.saveProfiles(DEFAULT_INITIAL_PROFILES);
         return DEFAULT_INITIAL_PROFILES;
       }
-      return JSON.parse(data);
+      const profiles: StudentProfile[] = JSON.parse(data);
+      let changed = false;
+
+      // Auto-migration: Ensure Week 2 is unlocked and active by default
+      profiles.forEach((p) => {
+        if (!p.progress.currentWeek || p.progress.currentWeek < 2) {
+          p.progress.currentWeek = 2;
+          if (!p.progress.completedWeeks) p.progress.completedWeeks = [];
+          if (!p.progress.completedWeeks.includes(1)) {
+            p.progress.completedWeeks.push(1);
+          }
+          if (p.progress.xp < 100) {
+            p.progress.xp += 100;
+          }
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        this.saveProfiles(profiles);
+      }
+      return profiles;
     } catch (e) {
       console.error('Failed to parse profiles from localStorage', e);
       return DEFAULT_INITIAL_PROFILES;
@@ -132,11 +153,11 @@ class StorageService {
       ageGroup,
       joinedDate: new Date().toISOString().split('T')[0],
       progress: {
-        completedWeeks: [],
-        currentWeek: 1,
-        xp: 0,
-        earnedBadgeIds: [],
-        quizScores: {},
+        completedWeeks: [1],
+        currentWeek: 2,
+        xp: 100,
+        earnedBadgeIds: ['speed-racer'],
+        quizScores: { 1: 100 },
         projects: [],
         gameHighScores: {},
         lastActive: new Date().toISOString(),
