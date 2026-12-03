@@ -230,13 +230,12 @@ export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
     );
   }
 
-  // Week 2: Arrays + Random + Loops — Interactive 4-Color Memory Array Sequence
+  // Week 2: Arrays + Random + Loops — Interactive 3-Color Memory Array Sequence
   if (lesson.week === 2) {
     const colorDefs = [
       { id: 0, label: 'أحمر 🔴', bg: 'bg-rose-500 text-white border-rose-600', tone: 330 },
       { id: 1, label: 'أخضر 🟢', bg: 'bg-emerald-500 text-white border-emerald-600', tone: 440 },
       { id: 2, label: 'أزرق 🔵', bg: 'bg-blue-500 text-white border-blue-600', tone: 554 },
-      { id: 3, label: 'أصفر 🟡', bg: 'bg-amber-400 text-slate-950 border-amber-500', tone: 659 },
     ];
 
     const playArraySequence = () => {
@@ -244,7 +243,7 @@ export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
       memorySeq.forEach((colorIdx, i) => {
         setTimeout(() => {
           setActiveFlashIdx(i);
-          soundFx.playTone(colorDefs[colorIdx].tone, 220, 'sine');
+          soundFx.playTone(colorDefs[colorIdx % 3].tone, 220, 'sine');
         }, i * 520);
         setTimeout(() => {
           setActiveFlashIdx(null);
@@ -254,7 +253,7 @@ export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
 
     const addRandomColor = () => {
       if (memorySeq.length >= 6) return;
-      const next = Math.floor(Math.random() * 4);
+      const next = Math.floor(Math.random() * 3);
       soundFx.playTone(colorDefs[next].tone, 140, 'sine');
       setMemorySeq((prev) => [...prev, next]);
     };
@@ -268,30 +267,30 @@ export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
             </div>
             <div>
               <span className="text-[11px] font-black text-[#6388D8] block">مفهوم واضح 💡</span>
-              <h2 className="text-lg sm:text-xl font-black text-[#203447]">كيف تحفظ المصفوفة (Array) تسلسل الألوان الـ 4؟</h2>
+              <h2 className="text-lg sm:text-xl font-black text-[#203447]">كيف تحفظ المصفوفة (Array) تسلسل الألوان الـ 3؟</h2>
             </div>
           </div>
           <SpeakButton
             compact
-            text="المصفوفة تحفظ ترتيب الأضواء الأربعة في خانات مرقمة، والحلقة تعيد تشغيلها بالترتيب واحداً تلو الآخر!"
+            text="المصفوفة تحفظ ترتيب الأضواء الثلاثة في خانات مرقمة، والحلقة تعيد تشغيلها بالترتيب واحداً تلو الآخر!"
             labelAr="اسمع الفكرة"
           />
         </div>
 
         <p className="text-sm font-bold text-[#203447] bg-[#FAFAF6] p-3.5 rounded-2xl border border-slate-200/80">
-          🎯 الموقف: يريد <span className="text-[#30A89A]">روبو</span> حفظ تسلسل الألوان الـ 4: (🔴 أحمر ← 🟢 أخضر ← 🔵 أزرق ← 🟡 أصفر) ليتذكره ويتحقق من إجابات اللاعبين!
+          🎯 الموقف: يريد <span className="text-[#30A89A]">روبو</span> حفظ تسلسل الألوان الـ 3: (🔴 أحمر ← 🟢 أخضر ← 🔵 أزرق) ليتذكره ويتحقق من إجابات اللاعبين!
         </p>
 
         {/* Interactive Memory Array Visualizer */}
         <div className="rounded-2xl bg-[#FAFAF6] border border-slate-200/90 p-5 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-black text-[#6388D8] font-mono" dir="ltr">
             <Box className="w-3.5 h-3.5" />
-            <span>int sequence[{memorySeq.length}] = {'{'}{memorySeq.join(', ')}{'}'};</span>
+            <span>int sequence[{memorySeq.length}] = {'{'}{memorySeq.map((n) => n % 3).join(', ')}{'}'};</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             {memorySeq.map((colorIdx, idx) => {
-              const def = colorDefs[colorIdx] || colorDefs[0];
+              const def = colorDefs[colorIdx % 3] || colorDefs[0];
               const isFlashing = activeFlashIdx === idx;
               return (
                 <div
@@ -327,25 +326,25 @@ export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
               className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#6388D8] disabled:opacity-40 text-white text-xs font-black shadow-sm"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>أضف لوناً عشوائياً random(0,4)</span>
+              <span>أضف لوناً عشوائياً random(0,3)</span>
             </button>
             <button
               type="button"
               onClick={() => {
                 soundFx.playClick();
-                setMemorySeq([0, 1, 2, 3]);
+                setMemorySeq([0, 1, 2]);
                 setActiveFlashIdx(null);
               }}
               className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-[#203447] text-xs font-black"
             >
-              عرض الـ 4 ألوان
+              عرض الـ 3 ألوان
             </button>
           </div>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-[#30A89A]/10 border border-[#30A89A]/35 flex items-center gap-2.5 text-xs sm:text-sm font-black text-[#203447]">
           <Lightbulb className="w-4 h-4 text-[#30A89A] shrink-0" />
-          <span>الاستنتاج: المصفوفة تحفظ ترتيب الألوان الـ 4، والمتغيرات (p1Score / p2Score) تحفظ نقاط كل متنافس!</span>
+          <span>الاستنتاج: المصفوفة تحفظ ترتيب الألوان الـ 3، والحلقة تعيد تشغيلها واحداً تلو الآخر!</span>
         </div>
       </div>
     );

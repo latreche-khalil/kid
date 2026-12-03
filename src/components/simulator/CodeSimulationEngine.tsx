@@ -228,12 +228,11 @@ export const CodeSimulationEngine: React.FC<CodeSimulationEngineProps> = ({ week
             <div className="space-y-2.5">
             {selectedPreset.id === 'memory_game' ? (
               <div className="space-y-2.5">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {[
                     { name: 'الأحمر 🔴', ledPin: 6, btnPin: 2, bgOn: 'bg-rose-500 border-rose-300 shadow-[0_0_15px_#EF4444]', btnBg: 'bg-rose-600 hover:bg-rose-500 text-white' },
                     { name: 'الأخضر 🟢', ledPin: 7, btnPin: 3, bgOn: 'bg-emerald-500 border-emerald-300 shadow-[0_0_15px_#10B981]', btnBg: 'bg-emerald-600 hover:bg-emerald-500 text-white' },
                     { name: 'الأزرق 🔵', ledPin: 8, btnPin: 4, bgOn: 'bg-blue-500 border-blue-300 shadow-[0_0_15px_#3B82F6]', btnBg: 'bg-blue-600 hover:bg-blue-500 text-white' },
-                    { name: 'الأصفر 🟡', ledPin: 10, btnPin: 5, bgOn: 'bg-amber-400 border-amber-200 shadow-[0_0_15px_#FACC15]', btnBg: 'bg-amber-400 hover:bg-amber-300 text-slate-950' },
                   ].map((item) => {
                     const isLit = boardState.pins[item.ledPin]?.state === 'HIGH';
                     return (

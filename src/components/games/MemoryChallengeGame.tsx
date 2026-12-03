@@ -4,7 +4,7 @@ import confetti from 'canvas-confetti';
 import { soundFx } from '../../services/sound/webAudio';
 
 interface ColorPad {
-  id: 0 | 1 | 2 | 3;
+  id: 0 | 1 | 2;
   nameAr: string;
   emoji: string;
   tone: number;
@@ -41,15 +41,6 @@ const COLOR_PADS: ColorPad[] = [
     litClass: 'bg-blue-400 border-yellow-200 text-white scale-105 ring-4 ring-blue-300 shadow-[0_0_28px_#3B82F6]',
     pillClass: 'bg-blue-100 text-blue-800 border-blue-300',
   },
-  {
-    id: 3,
-    nameAr: 'أصفر',
-    emoji: '🟡',
-    tone: 659,
-    baseClass: 'bg-amber-400/90 hover:bg-amber-400 border-amber-500 text-slate-950',
-    litClass: 'bg-yellow-300 border-white text-slate-950 scale-105 ring-4 ring-amber-300 shadow-[0_0_28px_#FACC15]',
-    pillClass: 'bg-amber-100 text-amber-900 border-amber-300',
-  },
 ];
 
 export const MemoryChallengeGame: React.FC = () => {
@@ -62,7 +53,7 @@ export const MemoryChallengeGame: React.FC = () => {
   const [litColor, setLitColor] = useState<number | null>(null);
   const [isSecondChance, setIsSecondChance] = useState<boolean>(false);
   const [statusMsg, setStatusMsg] = useState<string>(
-    'اضغط "ابدأ البطولة" وراقب ترتيب الألوان الأربعة ثم أعد الضغط بنفس الترتيب!'
+    'اضغط "ابدأ البطولة" وراقب ترتيب الألوان الثلاثة ثم أعد الضغط بنفس الترتيب!'
   );
 
   // Competitive 2-Player Score & Blink Tracking
@@ -172,7 +163,7 @@ export const MemoryChallengeGame: React.FC = () => {
     soundFx.playClick();
     clearAllTimers();
     setIsSecondChance(false);
-    const initialSeq = [Math.floor(Math.random() * 4)];
+    const initialSeq = [Math.floor(Math.random() * 3)];
     setActivePlayer(playerNum);
     setSequence(initialSeq);
     playSequence(initialSeq);
@@ -199,7 +190,7 @@ export const MemoryChallengeGame: React.FC = () => {
     setStatusMsg('تم البدء من جديد! اللاعب 1 يستعد لخوض البطولة.');
   };
 
-  const handlePadClick = (colorIdx: 0 | 1 | 2 | 3) => {
+  const handlePadClick = (colorIdx: 0 | 1 | 2) => {
     if (phase !== 'input') return;
 
     setLitColor(colorIdx);
@@ -246,7 +237,7 @@ export const MemoryChallengeGame: React.FC = () => {
       if (playMode === 'solo') {
         const completed = sequence.length;
         if (completed > soloBest) setSoloBest(completed);
-        const nextSeq = [...sequence, Math.floor(Math.random() * 4)];
+        const nextSeq = [...sequence, Math.floor(Math.random() * 3)];
         setSequence(nextSeq);
         setPhase('showing');
         setStatusMsg(`✅ رائع! اجتزت المستوى ${completed} (+1 نقطة) — إلى المستوى ${nextSeq.length}!`);
@@ -386,8 +377,8 @@ export const MemoryChallengeGame: React.FC = () => {
         <span>{statusMsg}</span>
       </div>
 
-      {/* 4 Interactive Glowing Color Pads (Red, Green, Blue, Yellow) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      {/* 3 Interactive Glowing Color Pads (Red, Green, Blue) */}
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
         {COLOR_PADS.map((pad) => {
           const isLit = litColor === pad.id;
           return (

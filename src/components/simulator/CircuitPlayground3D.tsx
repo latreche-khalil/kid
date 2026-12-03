@@ -131,9 +131,9 @@ const MEMORY_ASSEMBLY_STEPS: AssemblyStep[] = [
     wireColor: 'بدون أسلاك',
     fromPin: '-',
     toLocation: 'قاعدة التجارب',
-    codeLine: 'int sequence[20]; // مصفوفة حفظ تسلسل الألوان الأربعة\nvoid setup() {\n  for(int i=0; i<4; i++) pinMode(LED_PINS[i], OUTPUT);\n}',
-    instructionAr: 'ضع لوحة Arduino Uno على اليسار ولوحة التجارب على اليمين لتثبيت الألوان الأربعة والأزرار الأربعة.',
-    sparkyTipAr: 'لعبة تحدّي الذاكرة تستخدم مصفوفة لحفظ تسلسل الأضواء: أحمر 🔴، أخضر 🟢، أزرق 🔵، وأصفر 🟡!'
+    codeLine: 'int sequence[20]; // مصفوفة حفظ تسلسل الألوان الثلاثة\nvoid setup() {\n  for(int i=0; i<3; i++) pinMode(LED_PINS[i], OUTPUT);\n}',
+    instructionAr: 'ضع لوحة Arduino Uno على اليسار ولوحة التجارب على اليمين لتثبيت الألوان الثلاثة والأزرار الثلاثة.',
+    sparkyTipAr: 'لعبة تحدّي الذاكرة تستخدم مصفوفة لحفظ تسلسل الأضواء: أحمر 🔴، أخضر 🟢، وأزرق 🔵!'
   },
   {
     step: 1,
@@ -142,7 +142,7 @@ const MEMORY_ASSEMBLY_STEPS: AssemblyStep[] = [
     wireColor: 'أسود (Black)',
     fromPin: 'Arduino GND',
     toLocation: 'الخط الأزرق السالب (-) في Breadboard',
-    codeLine: '// الخط السالب المشترك للأزرار الـ 4 واللمبات الـ 4 والطنان:\n// Arduino GND ---> Breadboard (-)',
+    codeLine: '// الخط السالب المشترك للأزرار الـ 3 واللمبات الـ 3 والطنان:\n// Arduino GND ---> Breadboard (-)',
     instructionAr: 'وصّل سلكاً أسود من منفذ GND إلى الخط السالب (-) لكي تكتمل الدارة لكل المصابيح والأزرار.',
     sparkyTipAr: 'تنظيم السالب المشترك يجعل الأسلاك مرتبة ويسهل اكتشاف أي خطأ.'
   },
@@ -181,36 +181,25 @@ const MEMORY_ASSEMBLY_STEPS: AssemblyStep[] = [
   },
   {
     step: 5,
-    titleAr: 'تركيب الأصفر: زر (D5) + لمبة صفراء ومقاومة 220Ω (D10)',
-    componentAr: 'زر أصفر + LED أصفر + مقاومة 220Ω',
-    wireColor: 'أصفر (D5 للزر، D10 للمصباح)',
-    fromPin: 'D5 & D10',
-    toLocation: 'اللون الأصفر 🟡',
-    codeLine: 'pinMode(5, INPUT_PULLUP); // زر أصفر\npinMode(10, OUTPUT);      // مصباح أصفر (D10)',
-    instructionAr: 'ضع الزر الأصفر ووصّله بـ D5 والسالب، ثم ركّب اللمبة الصفراء بجانبه إلى D10 ومقاومة 220Ω للسالب.',
-    sparkyTipAr: 'هذا هو اللون رقم [3]! نستخدم D10 لأن D9 محجوز للطنان الصوتي!'
-  },
-  {
-    step: 6,
     titleAr: 'تركيب الطنان الصوتي (Buzzer - D9)',
     componentAr: 'طنان صوتي (Buzzer)',
     wireColor: 'برتقالي لـ D9 + أسود للسالب',
     fromPin: 'Arduino D9',
     toLocation: 'الطرف الموجب (+) للطنان',
     codeLine: 'pinMode(9, OUTPUT);\ntone(9, COLOR_TONES[c], 250); // نغمة لكل لون!',
-    instructionAr: 'ثبّت الطنان الصوتي ووصّله بالمنفذ D9 ليصدر نغمة لكل لون وصوت خطأ ونغمة النصر.',
+    instructionAr: 'ثبّت الطنان الصوتي ووصّله بالمنفذ D9 ليصدر نغمة لكل لون وصوت خسارة عند الخطأ.',
     sparkyTipAr: 'كل لون له نغمة مميزة تساعدك على تذكّر التسلسل بدقة!'
   },
   {
-    step: 7,
-    titleAr: 'اكتمال بطولة تحدّي الذاكرة (4 ألوان)!',
-    componentAr: 'الدارة كاملة: 4 أزرار + 4 لمبات + طنان',
+    step: 6,
+    titleAr: 'اكتمال لعبة تحدّي الذاكرة (3 أزرار و3 لمبات)!',
+    componentAr: 'الدارة كاملة: 3 أزرار + 3 لمبات + طنان',
     wireColor: 'مكتمل بالكامل',
-    fromPin: 'D2-D8, D10 & D9',
-    toLocation: 'Memory Challenge 4-Colors 3D',
-    codeLine: 'sequence[level] = random(0, 4);\nshowSequence(level);\nblinkScore(winner, score);',
-    instructionAr: 'اكتملت دارة البطولة بـ 4 ألوان وبدون شاشة تسلسلية! اضغط "ابدأ التحدي" بالأسفل وتناوب مع صديقك.',
-    sparkyTipAr: 'الفائز هو من يتذكر أطول تسلسل، والمصباح سيومض بعدد نقاطه ثم يعزف لحن النصر! 🏆'
+    fromPin: 'D2-D4, D6-D8 & D9',
+    toLocation: 'Memory Challenge 3-Colors 3D',
+    codeLine: 'sequence[level] = random(0, 3);\nlevel++;\nfor (int i = 0; i < level; i++) flashColor(sequence[i], 380);',
+    instructionAr: 'اكتملت الدارة بـ 3 ألوان وبدون إضاءة مسبقة! اضغط "ابدأ التحدي" بالأسفل واختبر ذاكرتك.',
+    sparkyTipAr: 'من يتذكر أطول تسلسل دون ارتكاب أي خطأ هو البطل! 🏆'
   }
 ];
 
@@ -264,9 +253,9 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
   const redPointLightRef = useRef<THREE.PointLight | null>(null);
   const yellowBtnCapRef = useRef<THREE.Mesh | null>(null);
   const redBtnCapRef = useRef<THREE.Mesh | null>(null);
-  const memLedBulbsRef = useRef<(THREE.Mesh | null)[]>([null, null, null, null]);
-  const memPointLightsRef = useRef<(THREE.PointLight | null)[]>([null, null, null, null]);
-  const memBtnCapsRef = useRef<(THREE.Mesh | null)[]>([null, null, null, null]);
+  const memLedBulbsRef = useRef<(THREE.Mesh | null)[]>([null, null, null]);
+  const memPointLightsRef = useRef<(THREE.PointLight | null)[]>([null, null, null]);
+  const memBtnCapsRef = useRef<(THREE.Mesh | null)[]>([null, null, null]);
   const buzzerMeshRef = useRef<THREE.Mesh | null>(null);
   const servoArmRef = useRef<THREE.Group | null>(null);
   const fanPropellerRef = useRef<THREE.Mesh | null>(null);
@@ -487,7 +476,6 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
     { hex: 0xef4444, offHex: 0x551111, emissiveHex: 0xff2222, tone: 330, nameAr: 'الأحمر 🔴' },
     { hex: 0x10b981, offHex: 0x0b4430, emissiveHex: 0x22ff88, tone: 440, nameAr: 'الأخضر 🟢' },
     { hex: 0x3b82f6, offHex: 0x112b55, emissiveHex: 0x4499ff, tone: 554, nameAr: 'الأزرق 🔵' },
-    { hex: 0xfacc15, offHex: 0x554400, emissiveHex: 0xffe033, tone: 659, nameAr: 'الأصفر 🟡' },
   ];
 
   const set3DMemoryLed = useCallback((colorIdx: number, isOn: boolean) => {
@@ -543,7 +531,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
     (playerNum: 1 | 2 = memActivePlayer) => {
       soundFx.playClick();
       clearMemTimers();
-      [0, 1, 2, 3].forEach((i) => set3DMemoryLed(i, false));
+      [0, 1, 2].forEach((i) => set3DMemoryLed(i, false));
       setMemActivePlayer(playerNum);
       const initialSeq = [0]; // يبدأ بالأحمر كما في المثال ثم يتوسع عشوائياً
       setMemSequence(initialSeq);
@@ -555,7 +543,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
   const handleResetMemoryMatch = useCallback(() => {
     soundFx.playClick();
     clearMemTimers();
-    [0, 1, 2, 3].forEach((i) => set3DMemoryLed(i, false));
+    [0, 1, 2].forEach((i) => set3DMemoryLed(i, false));
     memPhaseRef.current = 'idle';
     setMemPhase('idle');
     setMemSequence([]);
@@ -567,7 +555,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
   }, [clearMemTimers, set3DMemoryLed]);
 
   const handleMemoryButtonPress = useCallback(
-    (colorIdx: 0 | 1 | 2 | 3) => {
+    (colorIdx: 0 | 1 | 2) => {
       const cap = memBtnCapsRef.current[colorIdx];
       if (cap) {
         cap.position.y = 0.42;
@@ -620,7 +608,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
         if (memActivePlayer === 1 && completed > memP1Best) setMemP1Best(completed);
         if (memActivePlayer === 2 && completed > memP2Best) setMemP2Best(completed);
 
-        const nextSeq = [...memSequence, Math.floor(Math.random() * 4)];
+        const nextSeq = [...memSequence, Math.floor(Math.random() * 3)];
         setMemSequence(nextSeq);
         memPhaseRef.current = 'showing';
         setMemPhase('showing');
@@ -1077,7 +1065,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
         ], 0x1e293b);
       }
     } else if (activeProject === 'memory') {
-      // ----------------- WEEK 2: MEMORY CHALLENGE (4 LEDs + 4 Buttons + Buzzer) -----------------
+      // ----------------- WEEK 2: MEMORY CHALLENGE (3 LEDs + 3 Buttons + Buzzer) -----------------
       // STEP 1: Main GND Wire
       if (currentStep >= 1) {
         createCurvedWire([
@@ -1088,10 +1076,9 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
       }
 
       const memChannels = [
-        { idx: 0, stepReq: 2, z: -2.0, hex: 0xef4444, offHex: 0x551111, btnPinZ: 0.4, ledPinZ: -0.6 }, // Red D2/D6
-        { idx: 1, stepReq: 3, z: 0.4,  hex: 0x10b981, offHex: 0x0b4430, btnPinZ: 0.1, ledPinZ: -0.9 }, // Green D3/D7
-        { idx: 2, stepReq: 4, z: 2.8,  hex: 0x3b82f6, offHex: 0x112b55, btnPinZ: -0.2, ledPinZ: -1.2 }, // Blue D4/D8
-        { idx: 3, stepReq: 5, z: 5.2,  hex: 0xfacc15, offHex: 0x554400, btnPinZ: -0.5, ledPinZ: -1.5 }, // Yellow D5/D10
+        { idx: 0, stepReq: 2, z: -1.6, hex: 0xef4444, offHex: 0x551111, btnPinZ: 0.4, ledPinZ: -0.6 }, // Red D2/D6
+        { idx: 1, stepReq: 3, z: 1.0,  hex: 0x10b981, offHex: 0x0b4430, btnPinZ: 0.1, ledPinZ: -0.9 }, // Green D3/D7
+        { idx: 2, stepReq: 4, z: 3.6,  hex: 0x3b82f6, offHex: 0x112b55, btnPinZ: -0.2, ledPinZ: -1.2 }, // Blue D4/D8
       ];
 
       memChannels.forEach((ch) => {
@@ -1186,8 +1173,8 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
         ], ch.hex);
       });
 
-      // STEP 6+: Piezo Buzzer (D9)
-      if (currentStep >= 6) {
+      // STEP 5+: Piezo Buzzer (D9)
+      if (currentStep >= 5) {
         const buzzerGroup = new THREE.Group();
         buzzerGroup.position.set(4.8, 0.52, -3.9);
         circuitGroup.add(buzzerGroup);
@@ -1850,8 +1837,8 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
                   </button>
                 )}
 
-                {/* 4 Color Push Buttons (Red D2, Green D3, Blue D4, Yellow D5) */}
-                <div className="grid grid-cols-4 gap-2">
+                {/* 3 Color Push Buttons (Red D2, Green D3, Blue D4) */}
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     onClick={() => handleMemoryButtonPress(0)}
                     disabled={memPhase === 'showing'}
@@ -1872,13 +1859,6 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
                     className="py-2.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-black text-xs shadow-sm active:scale-95 transition-all"
                   >
                     🔵 أزرق (D4)
-                  </button>
-                  <button
-                    onClick={() => handleMemoryButtonPress(3)}
-                    disabled={memPhase === 'showing'}
-                    className="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-black text-xs shadow-sm active:scale-95 transition-all"
-                  >
-                    🟡 أصفر (D5)
                   </button>
                 </div>
               </div>
