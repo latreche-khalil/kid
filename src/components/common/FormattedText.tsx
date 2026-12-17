@@ -6,11 +6,11 @@ interface FormattedTextProps {
 }
 
 /**
- * Renders Arabic educational prose while converting inline `code` segments
- * into clean, high-contrast LTR inline code pills without displaying raw backticks.
+ * Renders Arabic educational prose while converting inline `code` and **bold** segments
+ * cleanly without displaying raw markdown symbols.
  */
 export const FormattedText: React.FC<FormattedTextProps> = ({ text, className = '' }) => {
-  const parts = text.split(/(`[^`]+`)/g);
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
 
   return (
     <span className={className}>
@@ -25,6 +25,13 @@ export const FormattedText: React.FC<FormattedTextProps> = ({ text, className = 
             >
               {code}
             </code>
+          );
+        }
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          return (
+            <strong key={index} className="font-black text-[#203447]">
+              {part.slice(2, -2)}
+            </strong>
           );
         }
         return <React.Fragment key={index}>{part.replace(/`/g, '')}</React.Fragment>;

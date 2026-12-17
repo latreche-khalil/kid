@@ -501,5 +501,58 @@ int sequence[3] = {0, 1, 2};`,
         },
       ],
     },
+    {
+      id: 'q5',
+      difficulty: 'medium',
+      questionAr: 'لماذا نستخدم حلقة `for (int i = 0; i < level; i++)` لعرض تسلسل الأضواء؟',
+      category: 'multiple-choice',
+      codeSnippet: `for (int i = 0; i < level; i++) {\n  flashColor(sequence[i], 380);\n}`,
+      options: [
+        {
+          id: 'opt-a',
+          textAr: 'لتشغيل كل الألوان المخزنة في المصفوفة بالترتيب تلقائياً مهما زاد `level`.',
+          isCorrect: true,
+          explanationAr: 'ممتاز! بدلاً من تكرار الكود يدوياً، تعبر الحلقة `for` على كل خانة في `sequence[]` تلقائياً.',
+        },
+        {
+          id: 'opt-b',
+          textAr: 'لإطفاء الطنان الصوتي فقط.',
+          isCorrect: false,
+          explanationAr: 'الحلقة مسؤولة عن المرور على عناصر المصفوفة وعرضها بالترتيب.',
+        },
+        {
+          id: 'opt-c',
+          textAr: 'لإضاءة اللون الأحمر فقط في كل جولة.',
+          isCorrect: false,
+          explanationAr: 'تقرأ الحلقة `sequence[i]` في كل خطوة فتضيء اللون المحفوظ في تلك الخانة.',
+        },
+      ],
+    },
+    {
+      id: 'q6',
+      difficulty: 'hard',
+      questionAr: 'ما فائدة كتابة دالة مخصصة مثل `flashColor(colorIndex, duration)` في الكود؟',
+      category: 'multiple-choice',
+      options: [
+        {
+          id: 'opt-a',
+          textAr: 'تنظيم الكود وإعادة استخدام أمر إضاءة المصباح وتشغيل النغمة بدون تكرار.',
+          isCorrect: true,
+          explanationAr: 'بطل! الدوال (Functions) تجعل الكود نظيفاً وقصيراً وسهل التعديل.',
+        },
+        {
+          id: 'opt-b',
+          textAr: 'حذف جميع الألوان من المصفوفة.',
+          isCorrect: false,
+          explanationAr: 'الدالة تشغّل المصباح والنغمة المناسبة ولا تحذف المصفوفة.',
+        },
+        {
+          id: 'opt-c',
+          textAr: 'زيادة عدد الأزرار في الدارة إلى 10 أزرار.',
+          isCorrect: false,
+          explanationAr: 'عدد القطع الفيزيائية ثابت (3 أزرار و3 مصابيح)، والدالة تنظّم الكود فقط.',
+        },
+      ],
+    },
   ],
 };

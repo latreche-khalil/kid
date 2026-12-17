@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { storageService } from './services/storage/localStorage';
 import { StudentProfile } from './types/student';
 import { Header } from './components/layout/Header';
@@ -6,76 +6,67 @@ import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/Home/HomePage';
 import { AdventureMap } from './pages/AdventureMap/AdventureMap';
 import { LessonPage } from './pages/Lesson/LessonPage';
-import { CreateProfileModal } from './components/common/CreateProfileModal';
+import { SlidePart } from './components/presentation/types';
 import { soundFx } from './services/sound/webAudio';
 
-const BASE_TITLE = 'المبتكرون الصغار | Young Innovators';
+const BASE_TITLE = 'المبتكرون الصغار';
 
 export const App: React.FC = () => {
-  const [profiles, setProfiles] = useState<StudentProfile[]>(() => storageService.getProfiles());
-  const [activeProfile, setActiveProfile] = useState<StudentProfile>(() => storageService.getActiveProfile());
-  const [currentTab, setCurrentTab] = useState<string>('home');
+  const [activeProfile, setActiveProfile] = useState<StudentProfile>(() =>
+    storageService.getActiveProfile()
+  );
+  const [currentTab, setCurrentTab] = useState<'home' | 'map' | 'lesson'>('home');
   const [selectedLessonWeek, setSelectedLessonWeek] = useState<number>(() => {
     const active = storageService.getActiveProfile();
-    return active?.progress?.currentWeek || 2;
+    return active?.progress?.currentWeek || 1;
   });
-  const [isCreateProfileOpen, setIsCreateProfileOpen] = useState<boolean>(false);
+  const [selectedLessonPart, setSelectedLessonPart] = useState<SlidePart>('lesson');
 
-  // Dynamic page title for SEO & tab clarity
   useEffect(() => {
     const titles: Record<string, string> = {
       home: BASE_TITLE,
-      map: `خريطة التعلّم — ${BASE_TITLE}`,
+      map: `الحصص — ${BASE_TITLE}`,
       lesson: `الحصة ${selectedLessonWeek} — ${BASE_TITLE}`,
     };
     document.title = titles[currentTab] || BASE_TITLE;
-
-    // Update meta description dynamically
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      const descriptions: Record<string, string> = {
-        home: 'منصة تعليمية تفاعلية للأطفال من 8 إلى 14 سنة لتعلّم البرمجة والإلكترونيات وبناء مشاريع آردوينو حقيقية عبر 24 مهمة مقسمة على 6 أشهر من المغامرات.',
-        map: 'استكشف 6 عوالم و24 مهمة تعليمية في رحلة المبتكرون الصغار لتعلّم البرمجة والآردوينو.',
-        lesson: `الحصة ${selectedLessonWeek}: تعلّم البرمجة والإلكترونيات مع أنشطة تفاعلية ومشاريع آردوينو حقيقية في منصة المبتكرون الصغار.`,
-      };
-      metaDesc.setAttribute('content', descriptions[currentTab] || descriptions.home);
-    }
   }, [currentTab, selectedLessonWeek]);
 
-  // Refresh active profile from storage
-  const refreshProfiles = () => {
-    const updatedProfiles = storageService.getProfiles();
-    setProfiles(updatedProfiles);
+  const refreshActiveProfile = () => {
     setActiveProfile(storageService.getActiveProfile());
   };
 
-  const handleOpenLesson = (week: number) => {
+  const handleOpenLesson = (week: number, part: SlidePart = 'lesson') => {
     soundFx.playClick();
     setSelectedLessonWeek(week);
+    setSelectedLessonPart(part);
     setCurrentTab('lesson');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Full distraction-free slide deck when presenting a lesson
+  if (currentTab === 'lesson') {
+    return (
+      <LessonPage
+        weekNumber={selectedLessonWeek}
+        initialPart={selectedLessonPart}
+        onBackToMap={() => setCurrentTab('map')}
+        onSelectLesson={handleOpenLesson}
+        onProgressUpdated={refreshActiveProfile}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#FAFAF6] text-[#203447] flex flex-col font-sans selection:bg-[#30A89A]/20 selection:text-[#203447]">
-      {/* Platform Header */}
+    <div className="min-h-screen bg-kid-canvas text-slate-800 flex flex-col font-sans selection:bg-sky-200 selection:text-slate-900">
       <Header
         currentTab={currentTab}
         onTabChange={(tab) => {
-          setCurrentTab(tab);
+          setCurrentTab(tab as 'home' | 'map');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        activeProfile={activeProfile}
-        profiles={profiles}
-        onProfileChange={(newP) => {
-          setActiveProfile(newP);
-          refreshProfiles();
-        }}
-        onOpenCreateProfile={() => setIsCreateProfileOpen(true)}
       />
 
-      {/* Main Page Canvas Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
         {currentTab === 'home' && (
           <HomePage
             activeProfile={activeProfile}
@@ -93,30 +84,11 @@ export const App: React.FC = () => {
             onSelectLesson={handleOpenLesson}
           />
         )}
-
-        {currentTab === 'lesson' && (
-          <LessonPage
-            weekNumber={selectedLessonWeek}
-            onBackToMap={() => setCurrentTab('map')}
-          />
-        )}
       </main>
 
-      {/* Platform Footer */}
       <Footer />
-
-      {/* Create Profile Modal */}
-      <CreateProfileModal
-        isOpen={isCreateProfileOpen}
-        onClose={() => setIsCreateProfileOpen(false)}
-        onProfileCreated={(p) => {
-          setActiveProfile(p);
-          refreshProfiles();
-        }}
-      />
     </div>
   );
 };
 
 export default App;
-

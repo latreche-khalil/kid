@@ -78,8 +78,28 @@ export interface InventorChallengeData {
   hintAr: string;
 }
 
+export interface LessonStageVariant {
+  id: string;
+  labelAr: string;
+  shortLabelAr: string;
+  fileName: string;
+  titleAr: string;
+  missionNameAr: string;
+  missionNameEn: string;
+  arduinoRoleAr: string;
+  objectivesAr: string[];
+  conceptsAr: string[];
+  story: LessonDetail['story'];
+  theory: LessonDetail['theory'];
+  components: ComponentItem[];
+  circuit: LessonDetail['circuit'];
+  code: LessonDetail['code'];
+  quiz: QuizQuestion[];
+}
+
 export interface LessonDetail extends LessonSummary {
   durationMinutes: number;
+  stages?: LessonStageVariant[];
   timeline: {
     stage: string;
     titleAr: string;
@@ -109,6 +129,7 @@ export interface LessonDetail extends LessonSummary {
   components: ComponentItem[];
   circuit: {
     descriptionAr: string;
+    diagramImage?: string;
     wiringSteps: {
       step: number;
       instructionAr: string;

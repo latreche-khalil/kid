@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Clock, Lightbulb, Play, Plus, RotateCcw } from 'lucide-react';
+import { Box, Clock, Lightbulb, Music, Play, Plus, RotateCcw } from 'lucide-react';
 import { LessonDetail } from '../../types/curriculum';
 import { CharacterAvatar } from '../characters/CharacterAvatars';
 import { SpeakButton } from '../common/SpeakButton';
@@ -8,9 +8,10 @@ import { soundFx } from '../../services/sound/webAudio';
 
 interface TodayConceptLabProps {
   lesson: LessonDetail;
+  stageId?: string;
 }
 
-export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
+export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson, stageId }) => {
   // Week 1 state: Single concept — millis() keeps watching while delay() freezes
   const [monitorMode, setMonitorMode] = useState<'millis' | 'delay'>('millis');
   const [isMonitoring, setIsMonitoring] = useState(false);
@@ -25,6 +26,12 @@ export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
   const [memorySeq, setMemorySeq] = useState<number[]>([0, 1]);
   const [activeFlashIdx, setActiveFlashIdx] = useState<number | null>(null);
 
+  // Week 3 state: Interactive Arduino Piano (Stage 1: 5 Buttons | Stage 2: Smart DJ Knob A0)
+  const [activePianoNote, setActivePianoNote] = useState<number | null>(null);
+  const [pianoMode, setPianoMode] = useState<'piano' | 'arcade'>('piano');
+  const [djKnob, setDjKnob] = useState<number>(341); // map(341, 0, 1023, -100, 200) === 0
+  const [isPlayingDemo, setIsPlayingDemo] = useState<boolean>(false);
+
   useEffect(() => {
     setIsMonitoring(false);
     setElapsedMs(0);
@@ -32,7 +39,11 @@ export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
     setP2Held(false);
     setMemorySeq([0, 1]);
     setActiveFlashIdx(null);
-  }, [lesson.week]);
+    setActivePianoNote(null);
+    setPianoMode('piano');
+    setDjKnob(341);
+    setIsPlayingDemo(false);
+  }, [lesson.week, stageId]);
 
   useEffect(() => {
     if (!isMonitoring) return;
@@ -345,6 +356,259 @@ export const TodayConceptLab: React.FC<TodayConceptLabProps> = ({ lesson }) => {
         <div className="p-3.5 rounded-2xl bg-[#30A89A]/10 border border-[#30A89A]/35 flex items-center gap-2.5 text-xs sm:text-sm font-black text-[#203447]">
           <Lightbulb className="w-4 h-4 text-[#30A89A] shrink-0" />
           <span>الاستنتاج: المصفوفة تحفظ ترتيب الألوان الـ 3، والحلقة تعيد تشغيلها واحداً تلو الآخر!</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Week 3: Interactive Arduino 5-Button Piano (Stage 1) + Smart DJ Potentiometer Knob (Stage 2)
+  if (lesson.week === 3) {
+    const isDjStage = stageId === 'stage-2';
+    const djShift = isDjStage ? Math.round((djKnob / 1023) * 300 - 100) : 0;
+    const djDialAngle = Math.round((djKnob / 1023) * 270 - 135);
+
+    const soundModes: {
+      id: 'piano' | 'arcade';
+      labelAr: string;
+      wave: OscillatorType;
+      multiplier: number;
+      modeNum: number;
+      formulaAr: string;
+    }[] = [
+      { id: 'piano', labelAr: '🎹 بيانو', wave: 'triangle', multiplier: 1, modeNum: 0, formulaAr: 'freq' },
+      { id: 'arcade', labelAr: '👾 أركيد', wave: 'square', multiplier: 2, modeNum: 1, formulaAr: 'freq * 2' },
+    ];
+
+    const activeModeMeta = soundModes.find((m) => m.id === pianoMode) || soundModes[0];
+
+    const pianoKeys = [
+      {
+        idx: 0,
+        nameAr: 'دو',
+        noteEn: 'Do',
+        pin: 'D2',
+        freq: 262,
+        idleCls: 'bg-rose-50 border-rose-200 hover:border-rose-400 text-rose-700',
+        activeCls: 'bg-rose-500 border-rose-600 text-white scale-95 shadow-lg',
+      },
+      {
+        idx: 1,
+        nameAr: 'ري',
+        noteEn: 'Re',
+        pin: 'D3',
+        freq: 294,
+        idleCls: 'bg-amber-50 border-amber-200 hover:border-amber-400 text-amber-700',
+        activeCls: 'bg-amber-500 border-amber-600 text-white scale-95 shadow-lg',
+      },
+      {
+        idx: 2,
+        nameAr: 'مي',
+        noteEn: 'Mi',
+        pin: 'D4',
+        freq: 330,
+        idleCls: 'bg-emerald-50 border-emerald-200 hover:border-emerald-400 text-emerald-700',
+        activeCls: 'bg-emerald-500 border-emerald-600 text-white scale-95 shadow-lg',
+      },
+      {
+        idx: 3,
+        nameAr: 'فا',
+        noteEn: 'Fa',
+        pin: 'D5',
+        freq: 349,
+        idleCls: 'bg-sky-50 border-sky-200 hover:border-sky-400 text-sky-700',
+        activeCls: 'bg-sky-500 border-sky-600 text-white scale-95 shadow-lg',
+      },
+    ];
+
+    const computeFreq = (baseFreq: number, modeOverride = activeModeMeta) =>
+      Math.max(80, Math.round(baseFreq * modeOverride.multiplier + djShift));
+
+    const triggerPianoNote = (idx: number, durationMs = 280, modeOverride = activeModeMeta) => {
+      const note = pianoKeys[idx];
+      if (!note) return;
+      const outFreq = computeFreq(note.freq, modeOverride);
+      setActivePianoNote(idx);
+      soundFx.playTone(outFreq, durationMs, modeOverride.wave);
+      window.setTimeout(() => {
+        setActivePianoNote((curr) => (curr === idx ? null : curr));
+      }, durationMs);
+    };
+
+    const toggleModeButton = () => {
+      soundFx.playClick();
+      setPianoMode((prev) => (prev === 'piano' ? 'arcade' : 'piano'));
+    };
+
+    const playDemoMelody = () => {
+      if (isPlayingDemo) return;
+      setIsPlayingDemo(true);
+      const chosenMode = activeModeMeta;
+      const melody = [0, 1, 2, 3, 2, 1, 0, 2, 0];
+      melody.forEach((noteIdx, i) => {
+        window.setTimeout(() => {
+          triggerPianoNote(noteIdx, 240, chosenMode);
+          if (i === melody.length - 1) {
+            window.setTimeout(() => setIsPlayingDemo(false), 300);
+          }
+        }, i * 310);
+      });
+    };
+
+    const currentNote = activePianoNote !== null ? pianoKeys[activePianoNote] : null;
+    const currentOutFreq = currentNote ? computeFreq(currentNote.freq) : null;
+
+    return (
+      <div className="max-w-4xl mx-auto w-full rounded-3xl bg-sky-50/50 border-2 border-sky-100 p-5 sm:p-7 space-y-4 animate-lab-enter">
+        {/* Top Live Command Bar + Demo Melody */}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-sky-100">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-9 h-9 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center shrink-0">
+              <Music className="w-5 h-5" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-slate-400">
+                الوضع الحالي ({activeModeMeta.labelAr} • mode = {activeModeMeta.modeNum}):
+              </div>
+              <div className="font-mono text-xs sm:text-sm font-black text-slate-800 truncate" dir="ltr">
+                {currentNote && currentOutFreq
+                  ? isDjStage
+                    ? `playDJ(${currentNote.freq}); // tone(9, ${currentOutFreq})`
+                    : `play(${currentNote.freq}); // tone(9, ${currentOutFreq})`
+                  : 'noTone(9); // اضغط على أي مفتاح للعزف'}
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={isPlayingDemo}
+            onClick={playDemoMelody}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-slate-900 text-xs sm:text-sm font-black transition-all shrink-0"
+          >
+            <Play className="w-4 h-4 fill-current" />
+            <span>{isPlayingDemo ? 'جاري العزف...' : isDjStage ? 'اعزف لحن الـ DJ 🎛️' : 'اعزف لحن صغير 🎵'}</span>
+          </button>
+        </div>
+
+        {/* Stage 2 Only: Interactive DJ Potentiometer Knob (A0) */}
+        {isDjStage && (
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-cyan-100 flex flex-col sm:flex-row items-center gap-4">
+            {/* Rotating Visual DJ Dial */}
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="relative w-14 h-14 rounded-full bg-slate-800 border-4 border-cyan-400 shadow-sm flex items-center justify-center">
+                <div
+                  className="w-1.5 h-5 bg-amber-400 rounded-full origin-bottom -translate-y-2 transition-transform duration-75"
+                  style={{ transform: `rotate(${djDialAngle}deg)` }}
+                />
+              </div>
+              <div>
+                <div className="text-xs font-black text-slate-800">مقبض الـ DJ (A0)</div>
+                <div className="font-mono text-xs font-bold text-cyan-700" dir="ltr">
+                  knob = {djKnob} → shift = {djShift >= 0 ? `+${djShift}` : djShift} Hz
+                </div>
+              </div>
+            </div>
+
+            {/* Smooth Analog Slider */}
+            <div className="flex-1 w-full space-y-1">
+              <input
+                type="range"
+                min={0}
+                max={1023}
+                value={djKnob}
+                onChange={(e) => setDjKnob(Number(e.target.value))}
+                aria-label="مقبض الـ DJ لتغيير حدة الصوت"
+                className="w-full accent-cyan-500 cursor-pointer h-2.5"
+              />
+              <div className="flex items-center justify-between text-[11px] font-bold text-slate-400">
+                <span>صوت عميق (-100 Hz)</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFx.playClick();
+                    setDjKnob(341);
+                  }}
+                  className="text-cyan-600 hover:underline font-black"
+                >
+                  إعادة للوسط (0)
+                </button>
+                <span>صوت حاد (+200 Hz)</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* All 5 Buttons in One Clean Row: 4 Note Keys (D2-D5) + 5th Mode Button (D6) */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {pianoKeys.map((key) => {
+            const isPressed = activePianoNote === key.idx;
+            const displayFreq = computeFreq(key.freq);
+            return (
+              <button
+                key={key.idx}
+                type="button"
+                onClick={() => triggerPianoNote(key.idx)}
+                className={`h-36 sm:h-40 rounded-3xl border-2 border-b-[6px] p-3.5 flex flex-col items-center justify-between transition-all cursor-pointer select-none ${
+                  isPressed ? key.activeCls : key.idleCls
+                }`}
+              >
+                <span
+                  className={`px-2.5 py-0.5 rounded-lg text-xs font-mono font-black ${
+                    isPressed ? 'bg-white/25 text-white' : 'bg-white text-slate-600'
+                  }`}
+                  dir="ltr"
+                >
+                  {key.pin}
+                </span>
+
+                <div className="text-center">
+                  <div className="text-2xl sm:text-3xl font-black">{key.nameAr}</div>
+                  <div className={`text-xs font-bold ${isPressed ? 'text-white/90' : 'opacity-70'}`}>
+                    {key.noteEn}
+                  </div>
+                </div>
+
+                <span
+                  className={`px-2.5 py-1 rounded-xl text-xs font-mono font-black ${
+                    isPressed ? 'bg-white/20 text-white' : 'bg-white/90 text-slate-700'
+                  }`}
+                  dir="ltr"
+                >
+                  {displayFreq} Hz
+                </span>
+              </button>
+            );
+          })}
+
+          {/* 5th Button (D6): Mode Switcher */}
+          <button
+            type="button"
+            onClick={toggleModeButton}
+            className="col-span-2 sm:col-span-1 h-28 sm:h-40 rounded-3xl border-2 border-b-[6px] border-violet-300 hover:border-violet-500 bg-violet-600 hover:bg-violet-700 active:scale-95 text-white p-3.5 flex flex-col items-center justify-between transition-all cursor-pointer select-none shadow-sm"
+          >
+            <span className="px-2.5 py-0.5 rounded-lg text-xs font-mono font-black bg-white/20 text-white" dir="ltr">
+              D6
+            </span>
+
+            <div className="text-center">
+              <div className="text-lg sm:text-xl font-black">{activeModeMeta.labelAr}</div>
+              <div className="text-[11px] font-bold text-violet-100">الزر الخامس</div>
+            </div>
+
+            <span className="px-2.5 py-1 rounded-xl text-[11px] font-black bg-white/20 text-white">
+              بدّل الصوت 🎛️
+            </span>
+          </button>
+        </div>
+
+        {/* Simple Takeaway */}
+        <div className="p-3.5 rounded-2xl bg-white border border-sky-100 flex items-center gap-2.5 text-xs sm:text-sm font-black text-slate-700">
+          <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
+          <span>
+            {isDjStage
+              ? 'حرّك مقبض الـ DJ (A0) ثم اعزف النغمات — لاحظ كيف تتغير أرقام الهرتز ويصبح الصوت أعمق أو أحدّ!'
+              : '4 أزرار للعزف (D2–D5) + الزر الخامس البنفسجي (D6) لتبديل الصوت بين البيانو والأركيد!'}
+          </span>
         </div>
       </div>
     );

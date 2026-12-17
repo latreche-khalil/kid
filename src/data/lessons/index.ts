@@ -1,19 +1,21 @@
 import { LessonDetail } from '../../types/curriculum';
 import { WEEK_01_LESSON } from './week01';
 import { WEEK_02_LESSON } from './week02';
+import { WEEK_03_LESSON } from './week03';
 import { LESSONS_DATA } from '../curriculum';
 import { WORLDS_DATA } from '../curriculum/worlds';
 
 export const LESSON_DETAILS_MAP: Record<number, LessonDetail> = {
   1: WEEK_01_LESSON,
   2: WEEK_02_LESSON,
+  3: WEEK_03_LESSON,
 };
 
 /**
- * Returns the lesson details for the given week.
- * If a custom detailed file exists (Week 1, Week 2), it returns it.
- * Otherwise, it generates a complete, rich LessonDetail so that ANY week (1-24)
- * can be fully browsed and displayed without locks or empty screens.
+ * Returns complete lesson details for any week (1-24).
+ * Weeks 1 & 2 use hand-crafted detailed modules; Weeks 3-24 generate
+ * well-structured presentation slides and a balanced 5-question quiz
+ * tailored to each lesson's objectives, concepts, and Arduino role.
  */
 export function getLessonByWeek(weekNumber: number): LessonDetail {
   if (LESSON_DETAILS_MAP[weekNumber]) {
@@ -22,6 +24,10 @@ export function getLessonByWeek(weekNumber: number): LessonDetail {
 
   const summary = LESSONS_DATA.find((l) => l.week === weekNumber) || LESSONS_DATA[0];
   const world = WORLDS_DATA.find((w) => w.id === summary.worldId) || WORLDS_DATA[0];
+
+  const mainConcept = summary.conceptsAr[0] || summary.titleAr;
+  const secondConcept = summary.conceptsAr[1] || 'تنظيم الكود البرمجي';
+  const mainObjective = summary.objectivesAr[0] || summary.titleAr;
 
   return {
     week: summary.week,
@@ -32,53 +38,25 @@ export function getLessonByWeek(weekNumber: number): LessonDetail {
     missionNameAr: summary.missionNameAr,
     missionNameEn: summary.missionNameEn,
     storySnippetAr: summary.storySnippetAr,
-    durationMinutes: 120,
+    durationMinutes: 90,
     xpReward: summary.xpReward,
     badgeId: summary.badgeId,
     isFullyImplemented: true,
 
     timeline: [
       {
-        stage: 'story',
-        titleAr: 'القصة الكرتونية والمهمة',
-        duration: 10,
-        icon: 'Film',
-        descriptionAr: `روبو والمهندس سباركي يكتشفان لغز الأسبوع: ${summary.missionNameAr}.`,
-      },
-      {
-        stage: 'theory',
-        titleAr: 'المفاهيم والنظرية العلمية',
-        duration: 20,
+        stage: 'lesson',
+        titleAr: 'تقديم الدرس وفهم المشروع',
+        duration: 45,
         icon: 'BookOpen',
-        descriptionAr: `شرح المفاهيم الأساسية: ${summary.conceptsAr.slice(0, 3).join('، ')}.`,
-      },
-      {
-        stage: 'lab',
-        titleAr: 'مختبر آردوينو والتوصيل العملي',
-        duration: 55,
-        icon: 'Cpu',
-        descriptionAr: `بناء الدارة الفيزيائية، فحص الكود البرمجي، وتطبيق: ${summary.arduinoRoleAr}`,
-      },
-      {
-        stage: 'break',
-        titleAr: 'استراحة المبتكر الذكي',
-        duration: 5,
-        icon: 'Coffee',
-        descriptionAr: 'تمارين إطالة خفيفة وتجديد النشاط الذهني بعد التركيب العملي.',
-      },
-      {
-        stage: 'games',
-        titleAr: 'أنشطة ذهنية وتدريبات ذكاء',
-        duration: 15,
-        icon: 'Gamepad2',
-        descriptionAr: 'تحديات صيد الأخطاء البرمجية والتفكير المنطقي بعد تجربة المختبر.',
+        descriptionAr: `عرض تقديمي لشرح ${summary.missionNameAr} والمفاهيم الأساسية والتركيب والكود.`,
       },
       {
         stage: 'quiz',
-        titleAr: 'اختبار الفهم والمراجعة الذاتية',
-        duration: 15,
+        titleAr: 'الاختبار التفاعلي',
+        duration: 45,
         icon: 'Award',
-        descriptionAr: 'مراجعة المفاهيم الأساسية والتأكد من استيعاب أهداف الدرس.',
+        descriptionAr: 'أسئلة تفاعلية بنظام الشرائح للتأكد من فهم المشروع.',
       },
     ],
 
@@ -87,31 +65,40 @@ export function getLessonByWeek(weekNumber: number): LessonDetail {
     arduinoRoleAr: summary.arduinoRoleAr,
 
     story: {
-      titleAr: `مغامرة ${summary.missionNameAr}`,
+      titleAr: `مشروع الحصة: ${summary.missionNameAr}`,
       characterSpeaker: world.character,
       contentAr: [
-        `أهلاً بكم يا أبطال في الأسبوع #${summary.week} من عالم "${world.titleAr}"!`,
         summary.storySnippetAr,
-        `في هذا الدرس، سنستخدم لوحة Arduino UNO R3 لتحقيق هذا الهدف: ${summary.arduinoRoleAr}`,
-        'هل أنتم جاهزون لخوض التحدي البرمجي والهندسي اليوم؟',
+        `سنبني هذا المشروع باستخدام لوحة Arduino UNO R3 لتحقيق هدف واضح: ${summary.arduinoRoleAr}`,
       ],
-      glitchActionAr: `يحاول غليتش عرقلة المهمة من خلال خلق تحديات برمجية وفيزيائية ذكية لاختبار دقة تفكيركم!`,
-      callToActionAr: 'دعونا ننتقل إلى المختبر العملي ونتعلم كيف نحل اللغز خطوة بخطوة!',
+      glitchActionAr: `التحدي الأساسي اليوم هو توظيف "${mainConcept}" بشكل دقيق حتى يعمل النظام دون أخطاء!`,
+      callToActionAr: `كيف نطبّق ${summary.titleAr} عملياً لبناء ${summary.missionNameAr}؟`,
     },
 
     theory: {
-      titleAr: `كيف ننجز مهمة: ${summary.missionNameAr} 💡`,
-      summaryAr: `نتعرّف معاً على: ${summary.conceptsAr.slice(0, 3).join(' • ')}.`,
+      titleAr: `المفاهيم الأساسية في: ${summary.missionNameAr}`,
+      summaryAr: `نتعرّف اليوم على: ${summary.conceptsAr.slice(0, 3).join(' • ')}.`,
+      planStepsAr: [
+        `فهم الفكرة: ${mainObjective}.`,
+        'تجهيز لوحة Arduino UNO R3 وتوصيل العناصر بأمان على Breadboard.',
+        `كتابة الكود البرمجي وتطبيق: ${mainConcept}.`,
+        'تشغيل المشروع واختبار الفهم عبر شرائح الاختبار.',
+      ],
       sections: [
         {
-          headingAr: '1. فكرة المشروع ببساطة',
-          contentAr: `في هذا الدرس سنتعلّم ${summary.titleAr}، ونطبّقه عملياً لنشاهد النتيجة بأعيننا على الدارة!`,
-          noteAr: 'جرّب بنفسك في المختبر ثلاثي الأبعاد لتفهم الفكرة بسرعة!',
+          headingAr: `1. ما هو ${mainConcept}؟`,
+          contentAr: `في هذه الحصة نركّز على ${summary.titleAr} ونربطه بتطبيق عملي مباشر داخل مشروع "${summary.missionNameAr}".`,
+          bulletPointsAr: summary.objectivesAr.slice(0, 3),
+          noteAr: 'كل مفهوم برمجي يصبح سهلاً عندما نراه يعمل عملياً على الدارة!',
         },
         {
-          headingAr: '2. كيف تساعدنا لوحة الآردوينو؟',
+          headingAr: '2. دور لوحة Arduino UNO في المشروع',
           contentAr: summary.arduinoRoleAr,
-          noteAr: 'نوصّل الأسلاك والقطع على لوحة التجارب (Breadboard) خطوة بخطوة بأمان.',
+          bulletPointsAr: [
+            'تهيئة المنافذ مرة واحدة داخل دالة `setup()`.',
+            'تنفيذ منطق المشروع ومراقبة الإشارات باستمرار داخل `loop()`.',
+          ],
+          noteAr: 'ابدأ دائماً بتوصيل الخط السالب `GND` قبل تشغيل الدارة.',
         },
       ],
     },
@@ -122,7 +109,7 @@ export function getLessonByWeek(weekNumber: number): LessonDetail {
         nameAr: 'لوحة آردوينو UNO R3',
         nameEn: 'Arduino UNO R3 Board',
         count: 1,
-        descriptionAr: 'المعالج المركزي لإدارة وبرمجة المهمة.',
+        descriptionAr: 'المتحكم الدقيق لإدارة وتشغيل المشروع.',
         roleAr: summary.arduinoRoleAr,
         icon: 'Cpu',
       },
@@ -132,7 +119,7 @@ export function getLessonByWeek(weekNumber: number): LessonDetail {
         nameEn: 'Solderless Breadboard',
         count: 1,
         descriptionAr: 'منصة التوصيل بدون لحام.',
-        roleAr: 'تثبيت وتوصيل العناصر والأسلاك.',
+        roleAr: 'تثبيت وتوصيل القطع والأسلاك بشكل منظم.',
         icon: 'Layers',
       },
       {
@@ -141,141 +128,204 @@ export function getLessonByWeek(weekNumber: number): LessonDetail {
         nameEn: 'Jumper Wires Pack',
         count: 8,
         descriptionAr: 'أسلاك ملونة لنقل الإشارات والتغذية.',
-        roleAr: 'ربط منافذ الآردوينو بالعناصر.',
+        roleAr: 'ربط منافذ الآردوينو بالمكونات وخطي التغذية.',
         icon: 'Zap',
       },
     ],
 
     circuit: {
-      descriptionAr: `دارة مشروع ${summary.missionNameAr}: التوصيل المباشر بين لوحة الآردوينو UNO والعناصر المحددة.`,
+      descriptionAr: `توصيل لوحة Arduino UNO R3 مع عناصر مشروع "${summary.missionNameAr}" على لوحة التجارب.`,
       wiringSteps: [
         {
           step: 1,
-          instructionAr: 'توصيل سلك التأريض المشترك GND من الآردوينو إلى خط السالب الأزرق في لوحة التجارب.',
+          instructionAr: 'وصّل منفذ `GND` في الآردوينو إلى الخط السالب `(-)` في لوحة التجارب بسلك أسود.',
           color: '#1E293B',
           from: 'Arduino GND',
-          to: 'Breadboard Negative Rail (-)',
+          to: 'الخط السالب (-)',
         },
         {
           step: 2,
-          instructionAr: 'توصيل خط التغذية 5V إلى مسار الموجب الأحمر في لوحة التجارب.',
+          instructionAr: 'وصّل خط التغذية `5V` إلى الخط الموجب `(+)` في لوحة التجارب بسلك أحمر.',
           color: '#EF4444',
           from: 'Arduino 5V',
-          to: 'Breadboard Positive Rail (+)',
+          to: 'الخط الموجب (+)',
+          cautionAr: 'تأكد من عدم تلامس سلك 5V مباشرة مع سلك GND.',
         },
         {
           step: 3,
-          instructionAr: 'توصيل منافذ الإشارة المحددة للمهمة مع مراعاة وضع مقاومات الحماية.',
+          instructionAr: 'وصّل منافذ الإشارة المخصصة للمشروع مع مقاومات الحماية المناسبة.',
           color: '#3B82F6',
-          from: 'Arduino Signal Pins',
-          to: 'Components on Breadboard',
+          from: 'Arduino Digital/Analog Pins',
+          to: 'عناصر المشروع على Breadboard',
         },
       ],
     },
 
     code: {
-      brokenCode: `// ⚠️ كود المهمة مع تحدي غليتش للملاحظة والتفكير
-void setup() {
+      brokenCode: `void setup() {
   Serial.begin(9600);
-  Serial.println("Mission Initializing...");
 }
 
 void loop() {
   delay(100);
 }`,
-      brokenCodeExplanationAr: 'يحتوي هذا الكود على نقاط للملاحظة والتفكير الهندسي قبل تشغيل البرنامج الكامل.',
+      brokenCodeExplanationAr: 'نحتاج إلى تهيئة المنافذ وتنظيم منطق المشروع بوضوح.',
       bugsList: [
         {
-          line: 4,
+          line: 2,
           bugAr: 'تحقق من تهيئة المنافذ في setup.',
           fixAr: 'استخدم pinMode لتهيئة المنافذ المناسبة.',
-          impactAr: 'بدون التهيئة، قد تتصرف المنافذ بشكل غير متوقع.',
+          impactAr: 'بدون التهيئة قد لا تستجيب العناصر بشكل صحيح.',
         },
       ],
-      repairedCode: `// 🌟 كود المشروع السليم الكامل - Young Innovators
-// الأسبوع #${summary.week}: ${summary.missionNameAr}
+      repairedCode: `// الحصة #${summary.week}: ${summary.missionNameAr}
+// الموضوع: ${summary.titleEn}
 
 void setup() {
   Serial.begin(9600);
-  Serial.println("=====================================");
-  Serial.println("   Young Innovators - Arduino UNO R3 ");
-  Serial.println("   Mission: ${summary.missionNameAr}");
-  Serial.println("=====================================");
+  Serial.println("=== ${summary.missionNameEn} ===");
+  Serial.println("System Ready!");
 }
 
 void loop() {
-  Serial.println("نظام المهمة يعمل بكفاءة 100%");
+  // تنفيذ منطق المشروع خطوة بخطوة
+  Serial.println("Running: ${summary.missionNameEn}");
   delay(1000);
 }`,
-      repairedCodeExplanationAr: 'كود سليم تم فحصه لضمان التشغيل الصحيح على لوحة الآردوينو.',
+      repairedCodeExplanationAr: `هيكل الكود الأساسي لمشروع "${summary.missionNameAr}": نهيئ الاتصال والمنافذ في \`setup()\` ثم ننفذ منطق المشروع داخل \`loop()\`.`,
     },
 
-    challengeLevels: [
-      {
-        level: 'explorer',
-        titleAr: 'المستوى 1: استيعاب المفهوم الأساسي',
-        titleEn: 'Explorer Tier',
-        targetAudienceAr: 'للمبتدئين — فهم وتطبيق الهدف الأساسي.',
-        goalAr: `تطبيق ما تعلمته في: ${summary.objectivesAr[0] || 'الهدف الأول'}.`,
-        tasksAr: ['قراءة الكود خطوة بخطوة', 'مراقبة المخرجات على الشاشة التسلسلية'],
-        hintAr: 'راجع شرح المفاهيم في تبويب النظرية.',
-      },
-      {
-        level: 'builder',
-        titleAr: 'المستوى 2: التعديل والإبداع',
-        titleEn: 'Builder Tier',
-        targetAudienceAr: 'للمتوسطين — إضافة ميزات جديدة وتعديل المنطق.',
-        goalAr: 'تطوير المشروع وإضافة تحسين على الكود البرمجي.',
-        tasksAr: ['تعديل قيم المتغيرات وملاحظة التأثير الفيزيائي'],
-        hintAr: 'جرّب تغيير القيم ومراقبة النتيجة على اللوحة.',
-      },
-      {
-        level: 'inventor',
-        titleAr: 'المستوى 3: التحدي الابتكاري المتقدم',
-        titleEn: 'Inventor Tier',
-        targetAudienceAr: 'للمتقدمين — هندسة حلول جديدة ومستقلة.',
-        goalAr: 'دمج فكرة إضافية مع لوحة آردوينو UNO لابتكار ميزة جديدة.',
-        tasksAr: ['ابتكار سيناريو استخدام واقعي وتطبيقه'],
-        hintAr: 'فكّر كمهندس مخترع: ما الذي يسهّل حياة الناس؟',
-      },
-    ],
+    challengeLevels: [],
 
     quiz: [
       {
-        id: 'q1',
-        questionAr: `ما هو المفهوم الرئيسي الذي يركز عليه درس الأسبوع #${summary.week}؟`,
+        id: `w${summary.week}-q1`,
+        difficulty: 'easy',
+        questionAr: `ما هو المفهوم الرئيسي الذي نتعلّمه في الحصة ${summary.week} (${summary.missionNameAr})؟`,
         category: 'multiple-choice',
         options: [
           {
             id: 'opt-a',
             textAr: summary.titleAr,
             isCorrect: true,
-            explanationAr: `يركز درس هذا الأسبوع أساساً على: ${summary.titleAr}.`,
+            explanationAr: `أحسنت! محور هذه الحصة هو: ${summary.titleAr}.`,
           },
           {
             id: 'opt-b',
-            textAr: 'حفظ الأكواد دون فهم فيزيائي',
+            textAr: 'حفظ الأكواد عن ظهر قلب دون فهم كيفية عمل الدارة',
             isCorrect: false,
-            explanationAr: 'المنهج يعتمد على الفهم والتجربة الفيزيائية وليس الحفظ.',
+            explanationAr: 'الهدف دائماً هو فهم الفكرة الهندسية وتطبيقها عملياً وليس الحفظ.',
+          },
+          {
+            id: 'opt-c',
+            textAr: 'تشغيل اللوحة بدون أي توصيلات أو برمجة',
+            isCorrect: false,
+            explanationAr: 'كل مشروع يجمع بين التوصيل الصحيح والبرمجة المنظمة.',
           },
         ],
       },
       {
-        id: 'q2',
-        questionAr: 'ما دور لوحة Arduino UNO R3 في هذا الدرس؟',
+        id: `w${summary.week}-q2`,
+        difficulty: 'easy',
+        questionAr: `ما الدور الأساسي للوحة Arduino UNO R3 في مشروع "${summary.missionNameAr}"؟`,
         category: 'multiple-choice',
         options: [
           {
             id: 'opt-a',
             textAr: summary.arduinoRoleAr,
             isCorrect: true,
-            explanationAr: summary.arduinoRoleAr,
+            explanationAr: `صحيح! ${summary.arduinoRoleAr}`,
           },
           {
             id: 'opt-b',
-            textAr: 'شاشة عرض تلفزيونية',
+            textAr: 'تعمل كشاشة تلفاز فقط بدون معالجة إشارات',
             isCorrect: false,
-            explanationAr: 'لوحة الآردوينو معالج متحكم دقيق (Microcontroller).',
+            explanationAr: 'الآردوينو متحكم دقيق (Microcontroller) يعالج الإشارات ويتحكم بالعناصر.',
+          },
+          {
+            id: 'opt-c',
+            textAr: 'لا نحتاج لوحة الآردوينو في هذا المشروع',
+            isCorrect: false,
+            explanationAr: 'لوحة Arduino UNO هي العقل المنفّذ للمشروع!',
+          },
+        ],
+      },
+      {
+        id: `w${summary.week}-q3`,
+        difficulty: 'medium',
+        questionAr: 'عند توصيل الدارة على لوحة التجارب (Breadboard)، ما أول خطوة أساسية لإكمال المسار الكهربائي؟',
+        category: 'multiple-choice',
+        options: [
+          {
+            id: 'opt-a',
+            textAr: 'توصيل منفذ `GND` بالخط السالب المشترك `(-)` على لوحة التجارب.',
+            isCorrect: true,
+            explanationAr: 'ممتاز! الخط السالب المشترك `GND` ضروري لإغلاق الدارة الكهربائية.',
+          },
+          {
+            id: 'opt-b',
+            textAr: 'توصيل `5V` مباشرة إلى `GND` بدون أي عنصر بينهما.',
+            isCorrect: false,
+            explanationAr: 'خطر! توصيل `5V` مباشرة مع `GND` يسبب تماساً كهربائياً (Short Circuit).',
+          },
+          {
+            id: 'opt-c',
+            textAr: 'ترك جميع الأسلاك مفصولة عن اللوحة.',
+            isCorrect: false,
+            explanationAr: 'بدون توصيل الأسلاك لا تمر الإشارات بين الآردوينو والمكونات.',
+          },
+        ],
+      },
+      {
+        id: `w${summary.week}-q4`,
+        difficulty: 'medium',
+        questionAr: 'في كود الآردوينو، ما الفرق بين دالة `setup()` ودالة `loop()`؟',
+        category: 'multiple-choice',
+        codeSnippet: `void setup() {\n  // التهيئة\n}\nvoid loop() {\n  // التشغيل المستمر\n}`,
+        options: [
+          {
+            id: 'opt-a',
+            textAr: '`setup()` تعمل مرة واحدة عند التشغيل لتهيئة المنافذ، بينما `loop()` تتكرر باستمرار.',
+            isCorrect: true,
+            explanationAr: 'رائع! هذا هو الهيكل القياسي لكل برنامج Arduino.',
+          },
+          {
+            id: 'opt-b',
+            textAr: '`loop()` تعمل مرة واحدة فقط ثم تتوقف اللوحة.',
+            isCorrect: false,
+            explanationAr: 'العكس تماماً: `setup()` تعمل مرة واحدة و`loop()` تتكرر باستمرار.',
+          },
+          {
+            id: 'opt-c',
+            textAr: 'كلتاهما لا تعملان إلا عند الضغط على زر الإغلاق.',
+            isCorrect: false,
+            explanationAr: 'تبدأ اللوحة بـ `setup()` فور توصيل الطاقة ثم تنتقل فوراً إلى `loop()`.',
+          },
+        ],
+      },
+      {
+        id: `w${summary.week}-q5`,
+        difficulty: 'hard',
+        questionAr: `أيّ مما يلي يُعد من أهداف ومفاهيم الحصة ${summary.week}؟`,
+        category: 'multiple-choice',
+        options: [
+          {
+            id: 'opt-a',
+            textAr: `${mainObjective} وتوظيف ${secondConcept}.`,
+            isCorrect: true,
+            explanationAr: `ممتاز! هذا بالضبط ما يجمع بين الجانب النظري والتطبيقي في الحصة ${summary.week}.`,
+          },
+          {
+            id: 'opt-b',
+            textAr: 'تجاهل اختبار الدارة بعد كتابة الكود.',
+            isCorrect: false,
+            explanationAr: 'اختبار الدارة والتحقق من النتائج جزء أساسي من التفكير الهندسي.',
+          },
+          {
+            id: 'opt-c',
+            textAr: 'استخدام أسلاك عشوائية دون معرفة المنافذ.',
+            isCorrect: false,
+            explanationAr: 'تحديد المنافذ بدقة في الكود والتوصيل هو سر نجاح المشروع.',
           },
         ],
       },

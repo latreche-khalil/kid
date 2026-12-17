@@ -17,14 +17,16 @@ import { soundFx } from '../../services/sound/webAudio';
 import { CharacterAvatar } from '../characters/CharacterAvatars';
 import { SpeakButton } from '../common/SpeakButton';
 
-export type CircuitProjectId = 'reaction' | 'memory' | 'ultrasonic' | 'servo' | 'motor';
+export type CircuitProjectId = 'reaction' | 'memory' | 'piano' | 'ultrasonic' | 'servo' | 'motor';
 
 interface CircuitPlayground3DProps {
   lessonWeek?: number;
+  stageId?: string;
 }
 
 function getProjectFromWeek(week?: number): CircuitProjectId {
   if (week === 2) return 'memory';
+  if (week === 3) return 'piano';
   if (week === 12) return 'ultrasonic';
   if (week === 13) return 'servo';
   if (week === 14) return 'motor';
@@ -203,7 +205,88 @@ const MEMORY_ASSEMBLY_STEPS: AssemblyStep[] = [
   }
 ];
 
-export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lessonWeek }) => {
+const PIANO_ASSEMBLY_STEPS: AssemblyStep[] = [
+  {
+    step: 0,
+    titleAr: 'تجهيز Arduino Uno ولوحة التجارب',
+    componentAr: 'لوحة Arduino UNO + Breadboard',
+    wireColor: 'تجهيز القاعدة',
+    fromPin: '-',
+    toLocation: 'طاولة المختبر',
+    codeLine: 'void setup() {\n  // سنجهّز 4 أزرار وطناناً صوتياً للبيانو!\n}',
+    instructionAr: 'ضع لوحة الآردوينو بجانب لوحة التجارب لنرتّب عليها 4 أزرار على شكل صفّ بيانو جميل.',
+    sparkyTipAr: 'كل زر سيكون مفتاحاً لنغمة موسيقية: دو، ري، مي، فا! 🎹'
+  },
+  {
+    step: 1,
+    titleAr: 'توصيل خط السالب المشترك (GND)',
+    componentAr: 'سلك أسود (GND)',
+    wireColor: 'أسود (Black)',
+    fromPin: 'Arduino GND',
+    toLocation: 'الخط الأزرق السالب (-) في Breadboard',
+    codeLine: '// الخط السالب المشترك للأزرار الأربعة والطنان\n// Arduino GND ---> Breadboard (-)',
+    instructionAr: 'وصّل منفذ GND في الآردوينو إلى الخط الأزرق السالب (-) في لوحة التجارب بسلك أسود.',
+    sparkyTipAr: 'هذا الخط يربط جميع الأزرار الأربعة والطنان بالسالب بسهولة!'
+  },
+  {
+    step: 2,
+    titleAr: 'تركيب زر نغمة دو 🔴 (D2)',
+    componentAr: 'زر دو (262 Hz)',
+    wireColor: 'أحمر (D2) + أسود (GND)',
+    fromPin: 'Arduino D2',
+    toLocation: 'زر دو (Do)',
+    codeLine: 'pinMode(2, INPUT_PULLUP);\nif (digitalRead(2) == LOW) tone(9, 262);',
+    instructionAr: 'ثبّت أول زر (الأحمر — دو) ووصّل طرفه بمنفذ D2 والطرف الثاني بالخط السالب (-).',
+    sparkyTipAr: 'مع INPUT_PULLUP لا نحتاج مقاومات إضافية للأزرار!'
+  },
+  {
+    step: 3,
+    titleAr: 'تركيب زر نغمة ري 🟠 (D3)',
+    componentAr: 'زر ري (294 Hz)',
+    wireColor: 'برتقالي (D3) + أسود (GND)',
+    fromPin: 'Arduino D3',
+    toLocation: 'زر ري (Re)',
+    codeLine: 'pinMode(3, INPUT_PULLUP);\nelse if (digitalRead(3) == LOW) tone(9, 294);',
+    instructionAr: 'ثبّت ثاني زر (البرتقالي — ري) بجانب الأول ووصّله بمنفذ D3 والسالب (-).',
+    sparkyTipAr: 'تردد 294 Hz أعلى قليلاً من دو (262 Hz)!'
+  },
+  {
+    step: 4,
+    titleAr: 'تركيب زرّي مي 🟢 (D4) وفا 🔵 (D5)',
+    componentAr: 'زر مي (330 Hz) + زر فا (349 Hz)',
+    wireColor: 'أخضر (D4) + أزرق (D5)',
+    fromPin: 'Arduino D4 & D5',
+    toLocation: 'زر مي (Mi) وزر فا (Fa)',
+    codeLine: 'else if (digitalRead(4) == LOW) tone(9, 330);\nelse if (digitalRead(5) == LOW) tone(9, 349);',
+    instructionAr: 'ثبّت الزر الأخضر (مي) بمنفذ D4 والزر الأزرق (فا) بمنفذ D5، ووصّل الطرف الآخر لكل منهما بالسالب.',
+    sparkyTipAr: 'أصبح لدينا صفّ من 4 مفاتيح بيانو مرتّبة وجميلة!'
+  },
+  {
+    step: 5,
+    titleAr: 'تركيب الزر الخامس البنفسجي 🟣 (D6) والطنان الصوتي (D9)',
+    componentAr: 'الزر الخامس (D6) + طنان Piezo Buzzer (D9)',
+    wireColor: 'بنفسجي (D6) + أصفر (D9)',
+    fromPin: 'D6 & D9',
+    toLocation: 'زر تبديل الصوت + الطنان الصوتي',
+    codeLine: 'pinMode(6, INPUT_PULLUP); // الزر الخامس\npinMode(9, OUTPUT);       // الطنان الصوتي',
+    instructionAr: 'ثبّت الزر الخامس البنفسجي (D6) لتبديل الصوت بين بيانو وأركيد، ثم وصّل الطنان الصوتي (D9) والسالب.',
+    sparkyTipAr: 'دارة نظيفة بـ 5 أزرار وطنان صوتي فقط — بدون أي مقاومات! 🎹'
+  },
+  {
+    step: 6,
+    titleAr: 'اكتمال بيانو الآردوينو بـ 5 أزرار 🎹',
+    componentAr: '4 مفاتيح نغمات + الزر الخامس للتبديل + طنان',
+    wireColor: 'مكتمل وجاهز للعزف',
+    fromPin: 'D2–D6 & D9',
+    toLocation: 'Arduino 5-Button Piano 3D',
+    codeLine: 'play(262); // دو 🎵\n// الزر الخامس (D6) يبدّل بين بيانو وأركيد!',
+    instructionAr: 'اكتمل البيانو! اضغط على الأزرار الأربعة للعزف وعلى الزر الخامس لتبديل الصوت بين بيانو وأركيد في 3D!',
+    sparkyTipAr: 'جرّب أيضاً "اعزف لحن تجريبي" لسماع البيانو يعزف بنفسه! 🎵'
+  }
+];
+
+export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lessonWeek, stageId }) => {
+  const isDjPianoStage = lessonWeek === 3 && stageId === 'stage-2';
   const mountRef = useRef<HTMLDivElement | null>(null);
 
   // Active Project & Assembly Step
@@ -235,6 +318,12 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
   const [memP2Best, setMemP2Best] = useState<number>(0);
   const [memMessage, setMemMessage] = useState<string>('اضغط "ابدأ تحدّي الذاكرة" وراقب ترتيب الأضواء ثم أعد الضغط بنفس الترتيب!');
 
+  // Week 3: Piano Interactive State (5 Buttons + Optional Stage 2 DJ Potentiometer A0)
+  const [pianoActiveIdx, setPianoActiveIdx] = useState<number | null>(null);
+  const [pianoSoundMode, setPianoSoundMode] = useState<'piano' | 'arcade'>('piano');
+  const [pianoDjKnob, setPianoDjKnob] = useState<number>(341);
+  const [pianoStatusAr, setPianoStatusAr] = useState<string>('اضغط على أي مفتاح بالأسفل للعزف على البيانو ثلاثي الأبعاد! 🎹');
+
   // Other Projects Interactive States
   const [distanceCm, setDistanceCm] = useState<number>(45);
   const [servoAngleDeg, setServoAngleDeg] = useState<number>(90);
@@ -256,6 +345,8 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
   const memLedBulbsRef = useRef<(THREE.Mesh | null)[]>([null, null, null]);
   const memPointLightsRef = useRef<(THREE.PointLight | null)[]>([null, null, null]);
   const memBtnCapsRef = useRef<(THREE.Mesh | null)[]>([null, null, null]);
+  const pianoBtnCapsRef = useRef<(THREE.Mesh | null)[]>([null, null, null, null, null]);
+  const pianoDjDialRef = useRef<THREE.Group | null>(null);
   const buzzerMeshRef = useRef<THREE.Mesh | null>(null);
   const servoArmRef = useRef<THREE.Group | null>(null);
   const fanPropellerRef = useRef<THREE.Mesh | null>(null);
@@ -635,7 +726,89 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
     }
   };
 
-  const activeAssemblySteps = activeProject === 'memory' ? MEMORY_ASSEMBLY_STEPS : REACTION_ASSEMBLY_STEPS;
+  const activeAssemblySteps =
+    activeProject === 'memory'
+      ? MEMORY_ASSEMBLY_STEPS
+      : activeProject === 'piano'
+      ? PIANO_ASSEMBLY_STEPS
+      : REACTION_ASSEMBLY_STEPS;
+
+  // Week 3 Piano: Play a key & depress its 3D button (5 buttons total: D2-D5 + Mode D6)
+  const PIANO_NOTES_3D = [
+    { idx: 0, labelAr: 'دو (D2)', freq: 262, btnCls: 'bg-rose-500 hover:bg-rose-600' },
+    { idx: 1, labelAr: 'ري (D3)', freq: 294, btnCls: 'bg-amber-500 hover:bg-amber-600' },
+    { idx: 2, labelAr: 'مي (D4)', freq: 330, btnCls: 'bg-emerald-500 hover:bg-emerald-600' },
+    { idx: 3, labelAr: 'فا (D5)', freq: 349, btnCls: 'bg-sky-500 hover:bg-sky-600' },
+  ];
+
+  const PIANO_SOUND_MODES_3D: {
+    id: 'piano' | 'arcade';
+    labelAr: string;
+    wave: OscillatorType;
+    mult: number;
+  }[] = [
+    { id: 'piano', labelAr: '🎹 بيانو', wave: 'triangle', mult: 1 },
+    { id: 'arcade', labelAr: '👾 أركيد', wave: 'square', mult: 2 },
+  ];
+
+  const activePianoMode3D =
+    PIANO_SOUND_MODES_3D.find((m) => m.id === pianoSoundMode) || PIANO_SOUND_MODES_3D[0];
+
+  const handleSelectPiano3DMode = (modeId: 'piano' | 'arcade') => {
+    soundFx.playClick();
+    setPianoSoundMode(modeId);
+    const chosen = PIANO_SOUND_MODES_3D.find((m) => m.id === modeId) || PIANO_SOUND_MODES_3D[0];
+    setPianoStatusAr(`🎛️ الزر الخامس (D6): تم التبديل إلى وضع ${chosen.labelAr}`);
+    const modeCap = pianoBtnCapsRef.current[4];
+    if (modeCap) {
+      modeCap.position.y = 0.42;
+      window.setTimeout(() => {
+        if (pianoBtnCapsRef.current[4]) pianoBtnCapsRef.current[4]!.position.y = 0.58;
+      }, 220);
+    }
+  };
+
+  const pianoDjShift = isDjPianoStage ? Math.round((pianoDjKnob / 1023) * 300 - 100) : 0;
+
+  const handlePianoDjKnobChange = (val: number) => {
+    setPianoDjKnob(val);
+    const shift = Math.round((val / 1023) * 300 - 100);
+    setPianoStatusAr(`🎛️ مقبض الـ DJ (A0 = ${val}) → تعديل النغمة: ${shift >= 0 ? `+${shift}` : shift} Hz`);
+    if (pianoDjDialRef.current) {
+      pianoDjDialRef.current.rotation.y = -((val / 1023) * Math.PI * 1.5 - Math.PI * 0.75);
+    }
+  };
+
+  const handlePiano3DKey = (idx: number, durationMs = 260, modeOverride = activePianoMode3D) => {
+    const note = PIANO_NOTES_3D[idx];
+    if (!note) return;
+    const outFreq = Math.max(80, Math.round(note.freq * modeOverride.mult + pianoDjShift));
+    setPianoActiveIdx(idx);
+    setPianoStatusAr(`🎵 ${modeOverride.labelAr}: ${note.labelAr} — tone(9, ${outFreq})`);
+    soundFx.playTone(outFreq, durationMs, modeOverride.wave);
+
+    const cap = pianoBtnCapsRef.current[idx];
+    if (cap) {
+      cap.position.y = 0.42;
+      window.setTimeout(() => {
+        if (pianoBtnCapsRef.current[idx]) {
+          pianoBtnCapsRef.current[idx]!.position.y = 0.58;
+        }
+      }, durationMs);
+    }
+
+    window.setTimeout(() => {
+      setPianoActiveIdx((curr) => (curr === idx ? null : curr));
+    }, durationMs);
+  };
+
+  const handlePlayPiano3DMelody = () => {
+    const chosenMode = activePianoMode3D;
+    const melody = [0, 1, 2, 3, 2, 1, 0];
+    melody.forEach((n, i) => {
+      window.setTimeout(() => handlePiano3DKey(n, 220, chosenMode), i * 280);
+    });
+  };
 
   // Step Forward / Backward
   const handleNextStep = () => {
@@ -1173,8 +1346,39 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
         ], ch.hex);
       });
 
-      // STEP 5+: Piezo Buzzer (D9)
+      // STEP 5+: 5th Mode Button (D6, Purple) + Piezo Buzzer (D9)
       if (currentStep >= 5) {
+        // Purple Mode Switch Button (D6)
+        const modeBtnGroup = new THREE.Group();
+        modeBtnGroup.position.set(5.4, 0.52, -1.6);
+        circuitGroup.add(modeBtnGroup);
+
+        const mBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 1.15), plasticBlackMat);
+        mBody.position.y = 0.21;
+        modeBtnGroup.add(mBody);
+
+        const mCap = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.38, 0.38, 0.38, 22),
+          new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.28 })
+        );
+        mCap.position.y = 0.58;
+        modeBtnGroup.add(mCap);
+        pianoBtnCapsRef.current[4] = mCap;
+
+        // D6 -> Purple Mode Button
+        createCurvedWire([
+          new THREE.Vector3(-3.2, 0.7, -0.8),
+          new THREE.Vector3(1.1, 2.7, -1.8),
+          new THREE.Vector3(5.4, 0.7, -2.0)
+        ], 0x8b5cf6);
+
+        // Mode Button -> GND
+        createCurvedWire([
+          new THREE.Vector3(5.4, 0.6, -1.05),
+          new THREE.Vector3(2.8, 1.1, -1.05),
+          new THREE.Vector3(0.3, 0.6, -1.05)
+        ], 0x1e293b);
+
         const buzzerGroup = new THREE.Group();
         buzzerGroup.position.set(4.8, 0.52, -3.9);
         circuitGroup.add(buzzerGroup);
@@ -1201,6 +1405,170 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
           new THREE.Vector3(2.8, 1.2, -3.2),
           new THREE.Vector3(0.3, 0.6, -3.2)
         ], 0x1e293b);
+      }
+    } else if (activeProject === 'piano') {
+      // ----------------- WEEK 3: ARDUINO BUTTON PIANO (4 Push Buttons + Buzzer) -----------------
+      // STEP 1: Main GND Wire
+      if (currentStep >= 1) {
+        createCurvedWire([
+          new THREE.Vector3(-3.2, 0.7, 0.8),
+          new THREE.Vector3(-1.0, 2.2, 0.4),
+          new THREE.Vector3(0.3, 0.6, 0.0)
+        ], 0x1e293b);
+      }
+
+      const pianoChannels = [
+        { idx: 0, stepReq: 2, z: -2.7, hex: 0xef4444, pinZ: 0.4 },  // Do (D2) Red
+        { idx: 1, stepReq: 3, z: -0.7, hex: 0xf97316, pinZ: 0.1 },  // Re (D3) Orange
+        { idx: 2, stepReq: 4, z: 1.3,  hex: 0x10b981, pinZ: -0.2 }, // Mi (D4) Green
+        { idx: 3, stepReq: 4, z: 3.3,  hex: 0x0ea5e9, pinZ: -0.5 }, // Fa (D5) Blue
+      ];
+
+      pianoChannels.forEach((ch) => {
+        if (currentStep < ch.stepReq) return;
+
+        const btnGroup = new THREE.Group();
+        btnGroup.position.set(3.6, 0.52, ch.z);
+        circuitGroup.add(btnGroup);
+
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.42, 1.25), plasticBlackMat);
+        body.position.y = 0.21;
+        btnGroup.add(body);
+
+        const cap = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.42, 0.42, 0.38, 22),
+          new THREE.MeshStandardMaterial({ color: ch.hex, roughness: 0.28 })
+        );
+        cap.position.y = 0.58;
+        btnGroup.add(cap);
+        pianoBtnCapsRef.current[ch.idx] = cap;
+
+        // Signal Wire: Arduino D2..D5 -> Button
+        createCurvedWire([
+          new THREE.Vector3(-3.2, 0.7, ch.pinZ),
+          new THREE.Vector3(0.2, 2.5, ch.z - 0.25),
+          new THREE.Vector3(3.6, 0.7, ch.z - 0.5)
+        ], ch.hex);
+
+        // GND Wire: Button -> Breadboard Negative Rail
+        createCurvedWire([
+          new THREE.Vector3(3.6, 0.6, ch.z + 0.58),
+          new THREE.Vector3(1.9, 1.0, ch.z + 0.58),
+          new THREE.Vector3(0.3, 0.6, ch.z + 0.58)
+        ], 0x1e293b);
+      });
+
+      // STEP 5+: 5th Mode Button (D6, Purple) + Piezo Buzzer (D9)
+      if (currentStep >= 5) {
+        // Purple Mode Switch Button (D6)
+        const modeBtnGroup = new THREE.Group();
+        modeBtnGroup.position.set(5.4, 0.52, -1.6);
+        circuitGroup.add(modeBtnGroup);
+
+        const mBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 1.15), plasticBlackMat);
+        mBody.position.y = 0.21;
+        modeBtnGroup.add(mBody);
+
+        const mCap = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.38, 0.38, 0.38, 22),
+          new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.28 })
+        );
+        mCap.position.y = 0.58;
+        modeBtnGroup.add(mCap);
+        pianoBtnCapsRef.current[4] = mCap;
+
+        // D6 -> Purple Mode Button
+        createCurvedWire([
+          new THREE.Vector3(-3.2, 0.7, -0.8),
+          new THREE.Vector3(1.1, 2.7, -1.8),
+          new THREE.Vector3(5.4, 0.7, -2.0)
+        ], 0x8b5cf6);
+
+        // Mode Button -> GND
+        createCurvedWire([
+          new THREE.Vector3(5.4, 0.6, -1.05),
+          new THREE.Vector3(2.8, 1.1, -1.05),
+          new THREE.Vector3(0.3, 0.6, -1.05)
+        ], 0x1e293b);
+
+        const buzzerGroup = new THREE.Group();
+        buzzerGroup.position.set(5.4, 0.52, -4.0);
+        circuitGroup.add(buzzerGroup);
+
+        const bMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.85, 24), plasticBlackMat);
+        bMesh.position.y = 0.42;
+        buzzerGroup.add(bMesh);
+        buzzerMeshRef.current = bMesh;
+
+        const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.1, 16), metalMat);
+        hole.position.y = 0.88;
+        buzzerGroup.add(hole);
+
+        // D9 -> Buzzer (+)
+        createCurvedWire([
+          new THREE.Vector3(-3.2, 0.7, -2.1),
+          new THREE.Vector3(0.9, 2.9, -3.6),
+          new THREE.Vector3(5.0, 0.7, -4.0)
+        ], 0xf59e0b);
+
+        // Buzzer (-) -> GND
+        createCurvedWire([
+          new THREE.Vector3(5.8, 0.6, -4.0),
+          new THREE.Vector3(3.0, 1.2, -3.5),
+          new THREE.Vector3(0.3, 0.6, -3.5)
+        ], 0x1e293b);
+
+        // Stage 2 Only: Rotary DJ Potentiometer (A0, 5V, GND)
+        if (isDjPianoStage) {
+          const potGroup = new THREE.Group();
+          potGroup.position.set(5.4, 0.52, 2.2);
+          circuitGroup.add(potGroup);
+
+          const potBase = new THREE.Mesh(
+            new THREE.BoxGeometry(1.5, 0.55, 1.5),
+            new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
+          );
+          potBase.position.y = 0.28;
+          potGroup.add(potBase);
+
+          const dialGroup = new THREE.Group();
+          dialGroup.position.y = 0.56;
+          potGroup.add(dialGroup);
+
+          const dialBody = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.55, 0.6, 0.65, 24),
+            plasticBlackMat
+          );
+          dialBody.position.y = 0.32;
+          dialGroup.add(dialBody);
+
+          const pointer = new THREE.Mesh(
+            new THREE.BoxGeometry(0.12, 0.12, 0.45),
+            new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.2 })
+          );
+          pointer.position.set(0, 0.68, -0.2);
+          dialGroup.add(pointer);
+          pianoDjDialRef.current = dialGroup;
+
+          // Cyan Signal Wire -> Arduino A0
+          createCurvedWire([
+            new THREE.Vector3(-7.8, 0.7, 2.4),
+            new THREE.Vector3(-1.5, 3.0, 3.2),
+            new THREE.Vector3(5.4, 0.7, 2.2)
+          ], 0x06b6d4);
+          // Red Wire -> Arduino 5V
+          createCurvedWire([
+            new THREE.Vector3(-7.8, 0.7, 1.2),
+            new THREE.Vector3(-2.0, 2.6, 1.8),
+            new THREE.Vector3(5.4, 0.7, 1.6)
+          ], 0xef4444);
+          // Black Wire -> Breadboard GND
+          createCurvedWire([
+            new THREE.Vector3(5.4, 0.6, 2.8),
+            new THREE.Vector3(2.8, 1.0, 2.8),
+            new THREE.Vector3(0.3, 0.6, 2.8)
+          ], 0x1e293b);
+        }
       }
     } else if (activeProject === 'ultrasonic') {
       // ----------------- WEEK 12: ULTRASONIC RADAR CIRCUIT -----------------
@@ -1418,7 +1786,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
       }
       renderer.dispose();
     };
-  }, [activeProject, currentStep, yellowLedLit, redLedLit, motorSpeedPwm, isRotatingAuto]);
+  }, [activeProject, currentStep, yellowLedLit, redLedLit, motorSpeedPwm, isRotatingAuto, isDjPianoStage]);
 
   // Update Servo or Distance in other presets
   const handleDistanceChange = (val: number) => {
@@ -1460,8 +1828,8 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
           </div>
         </div>
 
-        {/* Simple Assembly Mode Toggle (Step-by-step vs Complete) for Reaction & Memory Projects */}
-        {(activeProject === 'reaction' || activeProject === 'memory') && (
+        {/* Simple Assembly Mode Toggle (Step-by-step vs Complete) for Reaction, Memory & Piano Projects */}
+        {(activeProject === 'reaction' || activeProject === 'memory' || activeProject === 'piano') && (
           <div className="flex items-center gap-1.5 sm:gap-2 bg-amber-50 p-1.5 rounded-2xl border border-amber-200 w-full sm:w-auto">
             <button
               onClick={() => handleSelectStep(0)}
@@ -1561,7 +1929,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
       </div>
 
       {/* Clean Progress Indicator when in Step-by-Step mode */}
-      {(activeProject === 'reaction' || activeProject === 'memory') && currentStep < 6 && (
+      {(activeProject === 'reaction' || activeProject === 'memory' || activeProject === 'piano') && currentStep < 6 && (
         <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-3 flex-1">
             <span className="px-3 py-1 rounded-xl bg-amber-500 text-slate-950 font-black text-xs shrink-0">
@@ -1589,7 +1957,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
               <div className="flex items-center gap-2 bg-white/95 backdrop-blur-md px-2.5 sm:px-3 py-1.5 rounded-2xl border border-slate-200 text-[11px] sm:text-xs text-slate-800 font-bold shadow-sm max-w-full">
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping shrink-0" />
                 <span className="truncate">
-                  {activeProject === 'reaction' || activeProject === 'memory'
+                  {activeProject === 'reaction' || activeProject === 'memory' || activeProject === 'piano'
                     ? activeStepDetail.titleAr
                     : 'مختبر تفاعلي حي'}
                 </span>
@@ -1862,6 +2230,74 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
                   </button>
                 </div>
               </div>
+            ) : activeProject === 'piano' ? (
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100">
+                    {PIANO_SOUND_MODES_3D.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => handleSelectPiano3DMode(m.id)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all ${
+                          pianoSoundMode === m.id
+                            ? 'bg-violet-600 text-white shadow-xs'
+                            : 'text-slate-600 hover:bg-white'
+                        }`}
+                      >
+                        {m.labelAr}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handlePlayPiano3DMelody}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-xs transition-all"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>اعزف لحن تجريبي 🎵</span>
+                  </button>
+                </div>
+
+                <p className="text-[11px] font-bold text-slate-700 bg-sky-50 px-3 py-1.5 rounded-xl text-center">
+                  {pianoStatusAr}
+                </p>
+
+                {isDjPianoStage && (
+                  <div className="flex items-center gap-3 bg-cyan-50/80 border border-cyan-200 px-3 py-2 rounded-xl">
+                    <span className="text-[11px] font-black text-cyan-800 shrink-0">
+                      🎛️ مقبض A0 ({pianoDjShift >= 0 ? `+${pianoDjShift}` : pianoDjShift}Hz)
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={1023}
+                      value={pianoDjKnob}
+                      onChange={(e) => handlePianoDjKnobChange(Number(e.target.value))}
+                      className="flex-1 accent-cyan-500 cursor-pointer h-2"
+                    />
+                  </div>
+                )}
+
+                <div className="grid grid-cols-4 gap-2">
+                  {PIANO_NOTES_3D.map((note) => (
+                    <button
+                      key={note.idx}
+                      type="button"
+                      onClick={() => handlePiano3DKey(note.idx)}
+                      className={`py-3 px-2 rounded-xl text-white font-black text-xs shadow-sm transition-all ${
+                        note.btnCls
+                      } ${pianoActiveIdx === note.idx ? 'scale-95 ring-2 ring-amber-300' : ''}`}
+                    >
+                      <div>{note.labelAr}</div>
+                      <div className="text-[10px] font-mono opacity-90" dir="ltr">
+                        {Math.max(80, Math.round(note.freq * activePianoMode3D.mult + pianoDjShift))} Hz
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
             ) : activeProject === 'ultrasonic' ? (
               <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
                 <span className="text-xs font-bold text-slate-700">
@@ -1920,7 +2356,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
                   <h4 className="font-black text-slate-900 text-base">خطوات تركيب مشروعك</h4>
                 </div>
               </div>
-              {(activeProject === 'reaction' || activeProject === 'memory') && (
+              {(activeProject === 'reaction' || activeProject === 'memory' || activeProject === 'piano') && (
                 <SpeakButton
                   text={`${activeStepDetail.titleAr}. ${activeStepDetail.instructionAr}. ${activeStepDetail.sparkyTipAr}`}
                   labelAr="اسمع الشرح"
@@ -1929,7 +2365,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
             </div>
 
             {/* Current Step Wiring Details */}
-            {activeProject === 'reaction' || activeProject === 'memory' ? (
+            {activeProject === 'reaction' || activeProject === 'memory' || activeProject === 'piano' ? (
               <div className="space-y-3">
                 {/* Clickable Step Navigator Chips (0..6) */}
                 <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-2xl border border-slate-200">
@@ -2047,7 +2483,7 @@ export const CircuitPlayground3D: React.FC<CircuitPlayground3DProps> = ({ lesson
           </div>
 
           {/* Bottom Stepper Navigation Controls */}
-          {(activeProject === 'reaction' || activeProject === 'memory') && (
+          {(activeProject === 'reaction' || activeProject === 'memory' || activeProject === 'piano') && (
             <div className="grid grid-cols-2 gap-2.5 pt-4 border-t border-slate-200">
               <button
                 onClick={handlePrevStep}

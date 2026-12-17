@@ -120,6 +120,32 @@ void loop() {
 }`,
   },
   {
+    id: 'arduino_piano',
+    titleAr: 'بيانو الآردوينو بـ 5 أزرار (الحصة 3)',
+    titleEn: 'Arduino 5-Button Piano (Week 3)',
+    weekRef: 3,
+    descriptionAr: '4 أزرار للنغمات (D2–D5) + الزر الخامس (D6) لتبديل الصوت بين بيانو وأركيد مع الطنان D9.',
+    code: `int mode = 0; // 0 = بيانو | 1 = أركيد
+
+void setup() {
+  Serial.begin(9600);
+  for (int p = 2; p <= 6; p++) pinMode(p, INPUT_PULLUP);
+  pinMode(9, OUTPUT);
+  Serial.println("🎹 5-Button Arduino Piano Ready!");
+}
+
+void loop() {
+  Serial.println("🎹 Mode 0: Piano");
+  tone(9, 262, 220); delay(300);
+  tone(9, 294, 220); delay(300);
+  tone(9, 330, 220); delay(300);
+  tone(9, 349, 220); delay(400);
+  Serial.println("👾 Mode 1: Arcade (Button D6)");
+  tone(9, 524, 180); delay(240);
+  tone(9, 698, 180); delay(600);
+}`,
+  },
+  {
     id: 'servo_sweep',
     titleAr: 'دوران محرك السيرفو الذكي (Servo Sweep)',
     titleEn: 'Smart Servo Sweep (Week 13)',
