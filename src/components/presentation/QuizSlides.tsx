@@ -1,21 +1,24 @@
 import React from 'react';
-import { ArrowLeft, Check, Play, RotateCcw, Star, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Check, Gift, RotateCcw, Save, Star, X } from 'lucide-react';
 import { LessonDetail, QuizQuestion } from '../../types/curriculum';
 import { PresentationSlide } from './types';
-import { FormattedText } from '../common/FormattedText';
-import { CharacterAvatar } from '../characters/CharacterAvatars';
+import { FormattedText, stripEmojis } from '../common/FormattedText';
 
 interface QuizSlidesProps {
   lesson: LessonDetail;
   slide: PresentationSlide;
   selectedOptions: Record<string, string>;
+  isQuizSubmitted: boolean;
   bestSavedScore?: number;
   stageLabelAr?: string;
   nextStageLabelAr?: string;
   onNextStage?: () => void;
   onSelectOption: (question: QuizQuestion, optionId: string) => void;
+  onSaveQuiz: () => void;
   onStartQuiz: () => void;
   onNextSlide: () => void;
+  onJumpToResults: () => void;
   onJumpToQuestion: (questionIndex: number) => void;
   onRetakeQuiz: () => void;
   onRestartLesson: () => void;
@@ -29,13 +32,16 @@ export const QuizSlides: React.FC<QuizSlidesProps> = ({
   lesson,
   slide,
   selectedOptions,
+  isQuizSubmitted,
   bestSavedScore,
   stageLabelAr,
   nextStageLabelAr,
   onNextStage,
   onSelectOption,
+  onSaveQuiz,
   onStartQuiz,
   onNextSlide,
+  onJumpToResults,
   onJumpToQuestion,
   onRetakeQuiz,
   onRestartLesson,
@@ -43,134 +49,212 @@ export const QuizSlides: React.FC<QuizSlidesProps> = ({
   onBackToMap,
 }) => {
   const totalQuestions = lesson.quiz.length;
+  const answeredCount = lesson.quiz.filter((q) => Boolean(selectedOptions[q.id])).length;
   const correctCount = lesson.quiz.reduce((acc, q) => {
     const picked = selectedOptions[q.id];
     return acc + (q.options.some((o) => o.id === picked && o.isCorrect) ? 1 : 0);
   }, 0);
-  const scorePercent = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+  const scorePercent =
+    totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
 
-  // 1. QUIZ WELCOME SLIDE — Bright, encouraging, zero stress
+  const level1Questions = lesson.quiz.filter((q) => q.level === 1);
+  const level2Questions = lesson.quiz.filter((q) => q.level === 2);
+  const hasLevels = level1Questions.length > 0 && level2Questions.length > 0;
+  const level1Label = level1Questions[0]?.levelLabelAr || 'أساسيات Arduino';
+  const level2Label = level2Questions[0]?.levelLabelAr || 'مشروع الحصة';
+  const level1FirstIdx = lesson.quiz.findIndex((q) => q.level === 1);
+  const level2FirstIdx = lesson.quiz.findIndex((q) => q.level === 2);
+
+  const level1Correct = level1Questions.reduce((acc, q) => {
+    const picked = selectedOptions[q.id];
+    return acc + (q.options.some((o) => o.id === picked && o.isCorrect) ? 1 : 0);
+  }, 0);
+  const level2Correct = level2Questions.reduce((acc, q) => {
+    const picked = selectedOptions[q.id];
+    return acc + (q.options.some((o) => o.id === picked && o.isCorrect) ? 1 : 0);
+  }, 0);
+
+  // =========================================================================
+  // 1. CALM QUIZ INTRO SLIDE
+  // =========================================================================
   if (slide.kind === 'quiz-intro') {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-center gap-6 py-4 max-w-xl mx-auto">
-        <span className="px-4 py-1.5 rounded-full bg-violet-100 text-violet-700 text-xs sm:text-sm font-black">
-          ⭐ اختبار {stageLabelAr ? stageLabelAr : 'الحصة'}
-        </span>
+      <div className="max-w-2xl mx-auto text-center space-y-6 py-6">
+        <p className="text-xs font-black tracking-[0.14em] text-[#C8941D]">
+          الاختبار {stageLabelAr ? `• ${stripEmojis(stageLabelAr)}` : ''}
+        </p>
 
-        <div className="w-32 h-32 rounded-[36px] bg-gradient-to-br from-violet-100 via-amber-50 to-sky-100 border-4 border-white shadow-soft flex items-center justify-center">
-          <CharacterAvatar character="brainy" size="lg" expression="excited" />
-        </div>
+        <h2 className="text-3xl sm:text-4xl font-black text-[#0B2341]">
+          اختبر فهمك للدرس
+        </h2>
 
-        <div className="space-y-2.5">
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-800">
-            وقت التحدّي يا بطل! 🎯
-          </h2>
-          <p className="text-base sm:text-lg font-bold text-slate-500 leading-relaxed">
-            لدينا {totalQuestions} أسئلة بسيطة، كل سؤال في شريحة لوحده مع توضيح فوري!
-          </p>
-        </div>
+        <p className="text-base sm:text-lg font-medium text-[#526072]">
+          {hasLevels
+            ? `${totalQuestions} سؤالاً مقسّمة إلى مستويين — أجب ثم اضغط "حفظ" لعرض النتيجة.`
+            : `${totalQuestions} أسئلة — اختر إجاباتك ثم اضغط "حفظ" لعرض النتيجة.`}
+        </p>
 
-        {bestSavedScore !== undefined && (
-          <span className="px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-black">
-            أفضل نتيجة سابقة لك: {bestSavedScore}%
-          </span>
+        {hasLevels && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-right pt-1">
+            {level1Questions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onJumpToQuestion(Math.max(0, level1FirstIdx))}
+                className="p-5 rounded-xl bg-[#F8F7F4] hover:bg-white border border-slate-200 hover:border-[#0B2341] transition-colors space-y-1.5 cursor-pointer"
+              >
+                <span className="inline-block px-2.5 py-0.5 rounded bg-[#0B2341] text-[#E5B43B] text-[11px] font-black">
+                  المستوى 1
+                </span>
+                <div className="text-base font-black text-[#0B2341]">{level1Label}</div>
+                <p className="text-xs font-semibold text-[#526072]">
+                  {level1Questions.length} أسئلة لتثبيت مفاهيم الأردوينو الأساسية.
+                </p>
+              </button>
+            )}
+
+            {level2Questions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onJumpToQuestion(Math.max(0, level2FirstIdx))}
+                className="p-5 rounded-xl bg-[#FDF6E3]/60 hover:bg-[#FDF6E3] border border-[#E5B43B]/60 hover:border-[#C8941D] transition-colors space-y-1.5 cursor-pointer"
+              >
+                <span className="inline-block px-2.5 py-0.5 rounded bg-[#E0AE2C] text-[#0B2341] text-[11px] font-black">
+                  المستوى 2
+                </span>
+                <div className="text-base font-black text-[#0B2341]">{level2Label}</div>
+                <p className="text-xs font-semibold text-[#526072]">
+                  {level2Questions.length} أسئلة تطبيقية خاصة بمشروع اليوم.
+                </p>
+              </button>
+            )}
+          </div>
         )}
 
-        <button
-          type="button"
-          onClick={onStartQuiz}
-          className="inline-flex items-center gap-2.5 px-9 py-4 rounded-2xl bg-violet-600 hover:bg-violet-700 border-b-4 border-violet-800 active:border-b-0 active:translate-y-0.5 text-white font-black text-base sm:text-lg transition-all"
-        >
-          <Play className="w-5 h-5 fill-current" />
-          <span>ابدأ الاختبار الآن!</span>
-          <ArrowLeft className="w-5 h-5" />
-        </button>
+        {bestSavedScore !== undefined && (
+          <p className="text-xs font-bold text-slate-400">
+            أفضل نتيجة سابقة: {bestSavedScore}%
+          </p>
+        )}
+
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={onStartQuiz}
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-md bg-[#0B2341] hover:bg-[#13345D] text-white font-bold text-base transition-colors cursor-pointer"
+          >
+            <span>ابدأ الاختبار</span>
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     );
   }
 
-  // 2. SINGLE QUESTION SLIDE — Big, calm, focused PowerPoint question
+  // =========================================================================
+  // 2. SINGLE QUESTION SLIDE — Select Freely Before Save, Review After Save
+  // =========================================================================
   if (slide.kind === 'quiz-question' && slide.question) {
     const q = slide.question;
     const qIdx = slide.questionIndex ?? 0;
     const pickedId = selectedOptions[q.id];
-    const isAnswered = Boolean(pickedId);
     const pickedOption = q.options.find((o) => o.id === pickedId);
     const isLastQuestion = qIdx === totalQuestions - 1;
 
     return (
-      <div className="flex-1 flex flex-col justify-center gap-6 max-w-3xl mx-auto w-full">
-        {/* Clean Question Pill */}
-        <div className="flex items-center justify-between">
-          <span className="px-4 py-1.5 rounded-full bg-violet-100 text-violet-700 text-xs sm:text-sm font-black">
-            سؤال {qIdx + 1} من {totalQuestions}
-          </span>
-          <span className="text-xs sm:text-sm font-black text-amber-600">
-            ⭐ {correctCount} إجابات صحيحة
-          </span>
+      <div className="max-w-2xl mx-auto w-full space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-400">
+          <div className="flex items-center gap-2">
+            {q.level && (
+              <span
+                className={`px-2.5 py-0.5 rounded text-[11px] font-black ${
+                  q.level === 1
+                    ? 'bg-[#0B2341] text-[#E5B43B]'
+                    : 'bg-[#E0AE2C] text-[#0B2341]'
+                }`}
+              >
+                المستوى {q.level} • {q.levelLabelAr || (q.level === 1 ? level1Label : level2Label)}
+              </span>
+            )}
+            <span className="text-[#C8941D]">
+              سؤال {qIdx + 1} من {totalQuestions}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {isQuizSubmitted ? (
+              <span className="text-[#0B2341] font-mono font-black" dir="ltr">
+                النتيجة: {correctCount} / {totalQuestions}
+              </span>
+            ) : (
+              <span>
+                تمت الإجابة: {answeredCount} / {totalQuestions}
+              </span>
+            )}
+          </div>
         </div>
 
-        {/* Big Clear Question */}
-        <h2 className="text-xl sm:text-3xl font-black text-slate-800 leading-snug">
+        <h2 className="text-xl sm:text-3xl font-black text-[#0B2341] leading-snug">
           <FormattedText text={q.questionAr} />
         </h2>
 
-        {/* Optional Bright Code Snippet */}
         {q.codeSnippet && (
           <pre
             dir="ltr"
-            className="p-4 sm:p-5 rounded-2xl bg-sky-50/70 border-2 border-sky-100 font-mono text-xs sm:text-sm text-slate-800 overflow-x-auto leading-relaxed"
+            className="p-4 rounded-xl bg-[#F8F7F4] border border-slate-200 font-mono text-xs sm:text-sm text-[#0B2341] overflow-x-auto leading-relaxed"
           >
             <code>{q.codeSnippet}</code>
           </pre>
         )}
 
-        {/* Big Kid-Friendly Answer Buttons */}
-        <div className="space-y-3">
+        <div className="space-y-3 pt-1">
           {q.options.map((opt, optIdx) => {
             const isSelected = pickedId === opt.id;
             let style =
-              'bg-slate-50/70 border-slate-200 hover:border-violet-400 hover:bg-violet-50/40 text-slate-800';
+              'bg-white border-slate-200 hover:border-[#0B2341] text-[#0B2341]';
 
-            if (isAnswered) {
+            if (isQuizSubmitted) {
               if (opt.isCorrect) {
-                style = 'bg-emerald-50 border-emerald-400 text-slate-900';
+                style = 'bg-emerald-50/80 border-emerald-500 text-slate-900';
               } else if (isSelected && !opt.isCorrect) {
-                style = 'bg-orange-50 border-orange-400 text-slate-900';
+                style = 'bg-rose-50/80 border-rose-400 text-slate-900';
               } else {
                 style = 'bg-white border-slate-100 text-slate-400';
               }
+            } else if (isSelected) {
+              style = 'bg-[#FDF6E3]/90 border-[#D4A024] text-[#0B2341] ring-1 ring-[#D4A024]/40';
             }
 
             return (
               <button
                 key={opt.id}
                 type="button"
-                disabled={isAnswered}
+                disabled={isQuizSubmitted}
                 onClick={() => onSelectOption(q, opt.id)}
-                className={`w-full text-right p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-center gap-4 ${
-                  isAnswered ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'
+                className={`w-full text-right p-4 sm:p-5 rounded-xl border transition-colors flex items-center gap-4 ${
+                  isQuizSubmitted ? 'cursor-default' : 'cursor-pointer'
                 } ${style}`}
               >
                 <span
-                  className={`w-10 h-10 rounded-xl font-black text-base flex items-center justify-center shrink-0 ${
-                    isAnswered && opt.isCorrect
-                      ? 'bg-emerald-500 text-white'
-                      : isAnswered && isSelected && !opt.isCorrect
-                      ? 'bg-orange-500 text-white'
-                      : 'bg-white border-2 border-slate-200 text-violet-700'
+                  className={`w-8 h-8 rounded-lg font-bold text-sm flex items-center justify-center shrink-0 ${
+                    isQuizSubmitted && opt.isCorrect
+                      ? 'bg-emerald-600 text-white'
+                      : isQuizSubmitted && isSelected && !opt.isCorrect
+                      ? 'bg-rose-500 text-white'
+                      : !isQuizSubmitted && isSelected
+                      ? 'bg-[#0B2341] text-[#E5B43B]'
+                      : 'bg-slate-100 text-slate-600'
                   }`}
                 >
-                  {isAnswered && opt.isCorrect ? (
-                    <Check className="w-5 h-5" />
-                  ) : isAnswered && isSelected && !opt.isCorrect ? (
-                    <X className="w-5 h-5" />
+                  {isQuizSubmitted && opt.isCorrect ? (
+                    <Check className="w-4 h-4" />
+                  ) : isQuizSubmitted && isSelected && !opt.isCorrect ? (
+                    <X className="w-4 h-4" />
                   ) : (
                     OPTION_LETTERS[optIdx] || optIdx + 1
                   )}
                 </span>
 
-                <span className="text-base sm:text-lg font-black leading-relaxed flex-1">
+                <span className="text-sm sm:text-base font-bold leading-relaxed flex-1">
                   <FormattedText text={opt.textAr} />
                 </span>
               </button>
@@ -178,72 +262,201 @@ export const QuizSlides: React.FC<QuizSlidesProps> = ({
           })}
         </div>
 
-        {/* Calm Friendly Explanation */}
-        {isAnswered && pickedOption && (
-          <div
-            className={`p-4 sm:p-5 rounded-2xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-lab-enter ${
-              pickedOption.isCorrect
-                ? 'bg-emerald-50 border-emerald-200'
-                : 'bg-amber-50 border-amber-200'
-            }`}
-          >
-            <div className="space-y-1">
-              <div className="text-sm font-black text-slate-800">
-                {pickedOption.isCorrect ? '🎉 أحسنت يا بطل!' : '💡 تذكّر هذه المعلومة:'}
-              </div>
-              <p className="text-sm font-bold text-slate-700 leading-relaxed">
-                <FormattedText text={pickedOption.explanationAr} />
-              </p>
-            </div>
+        {/* Bottom Action Row: Before Save -> Next / Save Score | After Save -> Explanation + Back to Score */}
+        {isQuizSubmitted ? (
+          <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-lab-enter">
+            <p className="text-sm font-medium text-slate-700 leading-relaxed">
+              {pickedOption ? (
+                <>
+                  <strong className={pickedOption.isCorrect ? 'text-emerald-700' : 'text-rose-700'}>
+                    {pickedOption.isCorrect ? 'إجابة صحيحة — ' : 'التوضيح — '}
+                  </strong>
+                  <FormattedText text={pickedOption.explanationAr} />
+                </>
+              ) : (
+                <span className="text-slate-500">لم تُجب على هذا السؤال قبل الحفظ.</span>
+              )}
+            </p>
 
             <button
               type="button"
-              onClick={onNextSlide}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-black shrink-0 transition-all"
+              onClick={onJumpToResults}
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-md bg-[#0B2341] hover:bg-[#13345D] text-white text-sm font-bold shrink-0 transition-colors cursor-pointer"
             >
-              <span>{isLastQuestion ? 'شاهد نتيجتك 🏆' : 'السؤال التالي'}</span>
+              <span>العودة للنتيجة</span>
               <ArrowLeft className="w-4 h-4" />
             </button>
+          </div>
+        ) : (
+          <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs font-semibold text-slate-400">
+              {pickedId
+                ? 'تم اختيار إجابتك — يمكنك تغييرها قبل الضغط على حفظ.'
+                : 'اختر الإجابة الصحيحة.'}
+            </span>
+
+            <div className="flex items-center gap-2.5">
+              {isLastQuestion ? (
+                <button
+                  type="button"
+                  onClick={onSaveQuiz}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-md bg-[#E0AE2C] hover:bg-[#C9971A] text-[#0B2341] text-sm font-black transition-colors cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>حفظ وعرض النتيجة</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onNextSlide}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-md bg-[#0B2341] hover:bg-[#13345D] text-white text-sm font-bold transition-colors cursor-pointer"
+                >
+                  <span>السؤال التالي</span>
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
     );
   }
 
-  // 3. JOYFUL RESULTS SLIDE — Stars, encouragement, clean actions
-  const starsEarned = scorePercent >= 85 ? 3 : scorePercent >= 60 ? 2 : correctCount > 0 ? 1 : 0;
+  // =========================================================================
+  // 3. RESULTS SLIDE — Require "Save" First, Then Reveal Exact Score Count!
+  // =========================================================================
+  if (!isQuizSubmitted) {
+    return (
+      <div className="max-w-xl mx-auto text-center space-y-6 py-8">
+        <div className="w-16 h-16 rounded-xl bg-[#FDF6E3] border border-[#E5B43B]/60 text-[#C8941D] mx-auto flex items-center justify-center">
+          <Save className="w-8 h-8" />
+        </div>
+
+        <div className="space-y-2">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#0B2341]">
+            احفظ إجاباتك لعرض النتيجة
+          </h2>
+          <p className="text-sm sm:text-base font-medium text-[#526072]">
+            تمت الإجابة على{' '}
+            <strong className="font-mono text-[#0B2341]">{answeredCount}</strong> من أصل{' '}
+            <strong className="font-mono text-[#0B2341]">{totalQuestions}</strong> سؤالاً.
+          </p>
+        </div>
+
+        {/* Question completion status pills */}
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
+          {lesson.quiz.map((q, idx) => {
+            const hasAnswer = Boolean(selectedOptions[q.id]);
+            return (
+              <button
+                key={q.id}
+                type="button"
+                onClick={() => onJumpToQuestion(idx)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                  hasAnswer
+                    ? 'bg-[#0B2341] border-[#0B2341] text-[#E5B43B]'
+                    : 'bg-white border-slate-200 text-slate-400 hover:border-[#0B2341]'
+                }`}
+              >
+                س{idx + 1}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={onSaveQuiz}
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-md bg-[#E0AE2C] hover:bg-[#C9971A] text-[#0B2341] font-black text-base transition-colors cursor-pointer"
+          >
+            <Save className="w-4 h-4" />
+            <span>حفظ وعرض النتيجة</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const starsEarned =
+    scorePercent >= 85 ? 3 : scorePercent >= 60 ? 2 : correctCount > 0 ? 1 : 0;
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center text-center gap-6 py-4 max-w-xl mx-auto">
-      {/* 3 Big Friendly Stars */}
-      <div className="flex items-center justify-center gap-3">
+    <div className="max-w-xl mx-auto text-center space-y-5 py-5">
+      <motion.div
+        initial={{ scale: 0.6, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+        className="w-14 h-14 rounded-xl bg-[#FDF6E3] border border-[#E5B43B]/60 text-[#C8941D] mx-auto flex items-center justify-center"
+      >
+        <Gift className="w-7 h-7" />
+      </motion.div>
+
+      <div className="flex items-center justify-center gap-2">
         {[1, 2, 3].map((s) => (
-          <Star
+          <motion.div
             key={s}
-            className={`w-12 h-12 sm:w-14 sm:h-14 transition-all ${
-              s <= starsEarned
-                ? 'text-amber-400 fill-amber-400 scale-110'
-                : 'text-slate-200 fill-slate-100'
-            }`}
-          />
+            initial={{ scale: 0, rotate: -20 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ delay: s * 0.1, type: 'spring', stiffness: 280 }}
+          >
+            <Star
+              className={`w-8 h-8 ${
+                s <= starsEarned
+                  ? 'text-[#D4A024] fill-[#D4A024]'
+                  : 'text-slate-200 fill-slate-100'
+              }`}
+            />
+          </motion.div>
         ))}
       </div>
 
-      <div className="space-y-2">
-        <h2 className="text-3xl sm:text-4xl font-black text-slate-800">
+      {/* Prominent Saved Numeric Score Count (X / 15) */}
+      <div className="space-y-1.5">
+        <div className="text-5xl sm:text-6xl font-black font-mono text-[#0B2341]" dir="ltr">
+          {correctCount} / {totalQuestions}
+        </div>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#FDF6E3] border border-[#E5B43B]/60 text-xs font-black text-[#0B2341]">
+          <Check className="w-3.5 h-3.5 text-emerald-600 stroke-[2.5]" />
+          <span>تم حفظ النتيجة • {scorePercent}%</span>
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        <h2 className="text-2xl sm:text-3xl font-black text-[#0B2341]">
           {scorePercent >= 80
-            ? 'رائع جداً يا عبقري! 🎉'
+            ? 'أحسنت! فهم ممتاز'
             : scorePercent >= 60
-            ? 'أحسنت يا بطل! 👏'
-            : 'محاولة جميلة! جرّب مرة أخرى 💪'}
+            ? 'نتيجة جيدة جداً'
+            : 'محاولة طيبة — راجع الإجابات وحاول مجدداً'}
         </h2>
-        <p className="text-lg sm:text-xl font-black text-violet-600">
-          أجبت على {correctCount} من {totalQuestions} أسئلة بشكل صحيح ({scorePercent}%)
+        <p className="text-sm font-medium text-slate-500">
+          اضغط على أي سؤال بالأسفل لمراجعة الإجابة الصحيحة والتوضيح.
         </p>
       </div>
 
-      {/* Simple Question Status Dots to Jump Back */}
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      {/* Per-Level Score Breakdown (when Quiz has 2 Levels) */}
+      {hasLevels && (
+        <div className="grid grid-cols-2 gap-3 max-w-md mx-auto">
+          <div className="p-3.5 rounded-xl bg-[#F8F7F4] border border-slate-200 text-center space-y-0.5">
+            <div className="text-[11px] font-black text-[#0B2341]">المستوى 1</div>
+            <div className="text-[11px] font-semibold text-slate-500 truncate">{level1Label}</div>
+            <div className="font-mono text-lg font-black text-[#0B2341]" dir="ltr">
+              {level1Correct} / {level1Questions.length}
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#FDF6E3]/70 border border-[#E5B43B]/60 text-center space-y-0.5">
+            <div className="text-[11px] font-black text-[#9A7214]">المستوى 2</div>
+            <div className="text-[11px] font-semibold text-slate-600 truncate">{level2Label}</div>
+            <div className="font-mono text-lg font-black text-[#0B2341]" dir="ltr">
+              {level2Correct} / {level2Questions.length}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Question Review Row */}
+      <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
         {lesson.quiz.map((q, idx) => {
           const picked = selectedOptions[q.id];
           const isRight = q.options.some((o) => o.id === picked && o.isCorrect);
@@ -252,56 +465,56 @@ export const QuizSlides: React.FC<QuizSlidesProps> = ({
               key={q.id}
               type="button"
               onClick={() => onJumpToQuestion(idx)}
-              className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-black border-2 transition-all ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                 !picked
-                  ? 'bg-slate-50 border-slate-200 text-slate-500'
+                  ? 'bg-white border-slate-200 text-slate-500'
                   : isRight
                   ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                  : 'bg-orange-50 border-orange-300 text-orange-700'
+                  : 'bg-rose-50 border-rose-300 text-rose-700'
               }`}
             >
               <span>س{idx + 1}</span>
               {picked ? (
-                isRight ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />
+                isRight ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />
               ) : null}
             </button>
           );
         })}
       </div>
 
-      {/* Simple Clear Action Buttons */}
-      <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+      {/* Clean Actions */}
+      <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
         <button
           type="button"
           onClick={onRetakeQuiz}
-          className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-sm font-black transition-all"
+          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[#0B2341] text-sm font-bold transition-colors cursor-pointer"
         >
           <RotateCcw className="w-4 h-4" />
-          <span>أعد الاختبار</span>
+          <span>إعادة الاختبار</span>
         </button>
 
         <button
           type="button"
           onClick={onRestartLesson}
-          className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-sm font-black transition-all"
+          className="px-5 py-2.5 rounded-md bg-white hover:bg-slate-50 border border-slate-200 text-[#0B2341] text-sm font-bold transition-colors cursor-pointer"
         >
-          <span>راجع الشرح</span>
+          مراجعة الشرح
         </button>
 
         {onNextStage && nextStageLabelAr ? (
           <button
             type="button"
             onClick={onNextStage}
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 border-b-4 border-amber-600 text-slate-900 text-sm sm:text-base font-black transition-all"
+            className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-md bg-[#0B2341] hover:bg-[#13345D] text-white text-sm font-bold transition-colors cursor-pointer"
           >
-            <span>انتقل إلى {nextStageLabelAr}</span>
+            <span>{stripEmojis(nextStageLabelAr)}</span>
             <ArrowLeft className="w-4 h-4" />
           </button>
         ) : onNextLesson ? (
           <button
             type="button"
             onClick={onNextLesson}
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 border-b-4 border-sky-700 text-white text-sm sm:text-base font-black transition-all"
+            className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-md bg-[#0B2341] hover:bg-[#13345D] text-white text-sm font-bold transition-colors cursor-pointer"
           >
             <span>الحصة التالية</span>
             <ArrowLeft className="w-4 h-4" />
@@ -310,7 +523,7 @@ export const QuizSlides: React.FC<QuizSlidesProps> = ({
           <button
             type="button"
             onClick={onBackToMap}
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 border-b-4 border-amber-600 text-slate-900 text-sm sm:text-base font-black transition-all"
+            className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-md bg-[#0B2341] hover:bg-[#13345D] text-white text-sm font-bold transition-colors cursor-pointer"
           >
             <span>العودة للحصص</span>
             <ArrowLeft className="w-4 h-4" />

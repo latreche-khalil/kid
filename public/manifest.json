@@ -1,15 +1,15 @@
 {
-  "name": "المبتكرون الصغار",
-  "short_name": "Young Innovators",
-  "description": "منصة تعليمية تفاعلية للأطفال لتعلّم البرمجة والإلكترونيات وبناء مشاريع آردوينو حقيقية عبر 24 مهمة على 6 أشهر.",
+  "name": "المبتكرون الصغار — تعلّم البرمجة والآردوينو للأطفال",
+  "short_name": "المبتكرون الصغار",
+  "description": "منصة تعليمية تفاعلية للأطفال لتعلّم البرمجة والإلكترونيات ومشاريع Arduino UNO عبر 24 حصة بنظام الشرائح مع مختبر 3D واختبارات فورية.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "dir": "rtl",
   "lang": "ar",
-  "theme_color": "#30A89A",
-  "background_color": "#FAFAF6",
+  "theme_color": "#0EA5E9",
+  "background_color": "#F4F9FF",
   "categories": ["education", "kids"],
   "icons": [
     {
@@ -30,4 +30,3 @@
     }
   ]
 }
-

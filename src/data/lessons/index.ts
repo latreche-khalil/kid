@@ -2,13 +2,15 @@ import { LessonDetail } from '../../types/curriculum';
 import { WEEK_01_LESSON } from './week01';
 import { WEEK_02_LESSON } from './week02';
 import { WEEK_03_LESSON } from './week03';
+import { WEEK_05_LESSON } from './week05';
 import { LESSONS_DATA } from '../curriculum';
 import { WORLDS_DATA } from '../curriculum/worlds';
 
 export const LESSON_DETAILS_MAP: Record<number, LessonDetail> = {
   1: WEEK_01_LESSON,
   2: WEEK_02_LESSON,
-  3: WEEK_03_LESSON,
+  4: WEEK_03_LESSON,
+  5: WEEK_05_LESSON,
 };
 
 /**
@@ -135,30 +137,64 @@ export function getLessonByWeek(weekNumber: number): LessonDetail {
 
     circuit: {
       descriptionAr: `توصيل لوحة Arduino UNO R3 مع عناصر مشروع "${summary.missionNameAr}" على لوحة التجارب.`,
-      wiringSteps: [
-        {
-          step: 1,
-          instructionAr: 'وصّل منفذ `GND` في الآردوينو إلى الخط السالب `(-)` في لوحة التجارب بسلك أسود.',
-          color: '#1E293B',
-          from: 'Arduino GND',
-          to: 'الخط السالب (-)',
-        },
-        {
-          step: 2,
-          instructionAr: 'وصّل خط التغذية `5V` إلى الخط الموجب `(+)` في لوحة التجارب بسلك أحمر.',
-          color: '#EF4444',
-          from: 'Arduino 5V',
-          to: 'الخط الموجب (+)',
-          cautionAr: 'تأكد من عدم تلامس سلك 5V مباشرة مع سلك GND.',
-        },
-        {
-          step: 3,
-          instructionAr: 'وصّل منافذ الإشارة المخصصة للمشروع مع مقاومات الحماية المناسبة.',
-          color: '#3B82F6',
-          from: 'Arduino Digital/Analog Pins',
-          to: 'عناصر المشروع على Breadboard',
-        },
-      ],
+      diagramImage: summary.week === 3 ? '/images/lesson3-loops-circuit.svg' : undefined,
+      wiringSteps:
+        summary.week === 3
+          ? [
+              {
+                step: 1,
+                instructionAr: 'وصّل `GND` في الخط السالب `(-)` على الـ Breadboard.',
+                color: '#1E293B',
+                from: 'GND',
+                to: 'الخط السالب (-)',
+              },
+              {
+                step: 2,
+                instructionAr: 'ضع 5 مصابيح `LED` متجاورة على الـ Breadboard.',
+                color: '#059669',
+                from: '5× LEDs',
+                to: 'Breadboard',
+              },
+              {
+                step: 3,
+                instructionAr: 'وصّل الرجل الطويلة `(+)` لكل لمبة بالمنافذ `D2` إلى `D6` بالترتيب.',
+                color: '#2563EB',
+                from: 'D2 → D6',
+                to: 'المصابيح الخمسة (+)',
+              },
+              {
+                step: 4,
+                instructionAr: 'وصّل الرجل القصيرة `(-)` لكل لمبة عبر مقاومة `220Ω` إلى `(-)`.',
+                color: '#D97706',
+                from: '5× 220Ω',
+                to: 'الخط السالب (-)',
+                cautionAr: 'كل لمبة تحتاج مقاومة `220Ω` لحمايتها.',
+              },
+            ]
+          : [
+              {
+                step: 1,
+                instructionAr: 'وصّل `GND` في الخط السالب `(-)` على الـ Breadboard.',
+                color: '#1E293B',
+                from: 'GND',
+                to: 'الخط السالب (-)',
+              },
+              {
+                step: 2,
+                instructionAr: 'وصّل `5V` في الخط الموجب `(+)` على الـ Breadboard.',
+                color: '#EF4444',
+                from: '5V',
+                to: 'الخط الموجب (+)',
+                cautionAr: 'لا تلمس `5V` مع `GND` مباشرة.',
+              },
+              {
+                step: 3,
+                instructionAr: 'وصّل قطع المشروع بمنافذ الإشارة مع مقاومات الحماية.',
+                color: '#3B82F6',
+                from: 'Digital / Analog Pins',
+                to: 'قطع المشروع',
+              },
+            ],
     },
 
     code: {
@@ -192,7 +228,7 @@ void loop() {
   Serial.println("Running: ${summary.missionNameEn}");
   delay(1000);
 }`,
-      repairedCodeExplanationAr: `هيكل الكود الأساسي لمشروع "${summary.missionNameAr}": نهيئ الاتصال والمنافذ في \`setup()\` ثم ننفذ منطق المشروع داخل \`loop()\`.`,
+      repairedCodeExplanationAr: `نهيئ المنافذ في \`setup()\` وننفّذ منطق المشروع في \`loop()\`.`,
     },
 
     challengeLevels: [],

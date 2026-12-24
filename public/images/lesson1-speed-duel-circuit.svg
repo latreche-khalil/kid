@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-label="مخطط توصيل الحصة 1: تحدي السرعة الثنائي بزرين ولمبتين مع مقاومتين 220 أوم وطنان صوتي">
+  <defs>
+    <filter id="s" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0B2341" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="uno" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E7490"/>
+      <stop offset="100%" stop-color="#0B5C73"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="560" rx="16" fill="#FFFFFF"/>
+  <rect x="12" y="12" width="936" height="536" rx="12" fill="#F8F7F4" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <text x="480" y="42" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#0B2341">
+    Lesson 01: Speed Duel  •  Buttons (D2, D3)  +  LEDs (D4, D5)  +  Buzzer (D9)
+  </text>
+
+  <!-- BREADBOARD GND RAIL (CENTER) -->
+  <g filter="url(#s)">
+    <rect x="386" y="76" width="82" height="414" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="427" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#0B2341">Breadboard</text>
+    <line x1="427" y1="116" x2="427" y2="466" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+    <text x="427" y="110" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="900" fill="#0F172A">−</text>
+    <text x="427" y="481" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="800" fill="#0F172A">GND Rail</text>
+    <g fill="#FFFFFF" stroke="#475569" stroke-width="1.5">
+      <circle cx="427" cy="134" r="4"/>
+      <circle cx="427" cy="212" r="4"/>
+      <circle cx="427" cy="292" r="4"/>
+      <circle cx="427" cy="370" r="4"/>
+      <circle cx="427" cy="450" r="4"/>
+    </g>
+  </g>
+
+  <!-- ARDUINO UNO R3 (LEFT) -->
+  <g filter="url(#s)">
+    <rect x="30" y="138" width="38" height="44" rx="4" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
+    <rect x="30" y="388" width="38" height="36" rx="4" fill="#1E293B"/>
+    <rect x="60" y="92" width="234" height="366" rx="12" fill="url(#uno)" stroke="#084C61" stroke-width="2"/>
+
+    <text x="148" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">ARDUINO</text>
+    <text x="148" y="280" text-anchor="middle" font-family="Consolas, monospace" font-size="16" font-weight="800" fill="#E5B43B">UNO R3</text>
+    <rect x="86" y="310" width="124" height="36" rx="4" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+    <text x="148" y="332" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#94A3B8">ATMEGA328P</text>
+
+    <rect x="240" y="106" width="46" height="338" rx="6" fill="#0B2341"/>
+
+    <!-- D2 -->
+    <rect x="247" y="114" width="32" height="22" rx="4" fill="#CA8A04"/>
+    <text x="263" y="129" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="900" fill="#FFFFFF">D2</text>
+    <circle cx="294" cy="125" r="5" fill="#EAB308" stroke="#FFFFFF" stroke-width="2"/>
+
+    <!-- D4 -->
+    <rect x="247" y="182" width="32" height="22" rx="4" fill="#D97706"/>
+    <text x="263" y="197" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="900" fill="#FFFFFF">D4</text>
+    <circle cx="294" cy="193" r="5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2"/>
+
+    <!-- D3 -->
+    <rect x="247" y="258" width="32" height="22" rx="4" fill="#DC2626"/>
+    <text x="263" y="273" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="900" fill="#FFFFFF">D3</text>
+    <circle cx="294" cy="269" r="5" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
+
+    <!-- D5 -->
+    <rect x="247" y="332" width="32" height="22" rx="4" fill="#E11D48"/>
+    <text x="263" y="347" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="900" fill="#FFFFFF">D5</text>
+    <circle cx="294" cy="343" r="5" fill="#F43F5E" stroke="#FFFFFF" stroke-width="2"/>
+
+    <!-- GND -->
+    <rect x="247" y="376" width="32" height="22" rx="4" fill="#334155"/>
+    <text x="263" y="391" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="900" fill="#FFFFFF">GND</text>
+    <circle cx="294" cy="387" r="5" fill="#1E293B" stroke="#FFFFFF" stroke-width="2"/>
+
+    <!-- D9 -->
+    <rect x="247" y="414" width="32" height="22" rx="4" fill="#7C3AED"/>
+    <text x="263" y="429" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="900" fill="#FFFFFF">D9</text>
+    <circle cx="294" cy="425" r="5" fill="#7C3AED" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- RIGHT COMPONENTS COLUMN (5 CLEAN CARDS) -->
+  <!-- 1. Yellow Button (Player 1) -->
+  <g filter="url(#s)">
+    <rect x="615" y="84" width="295" height="66" rx="10" fill="#FFFFFF" stroke="#CA8A04" stroke-width="2"/>
+    <rect x="850" y="99" width="36" height="36" rx="7" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2"/>
+    <circle cx="868" cy="117" r="11" fill="#EAB308"/>
+    <text x="728" y="111" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="900" fill="#0B2341">Player 1 Yellow Button</text>
+    <text x="728" y="131" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#A16207">D2 (INPUT_PULLUP)  |  GND</text>
+    <circle cx="615" cy="108" r="5" fill="#EAB308" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="615" cy="134" r="5" fill="#1E293B" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- 2. Yellow LED + 220Ω -->
+  <g filter="url(#s)">
+    <rect x="615" y="164" width="295" height="66" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+    <circle cx="868" cy="197" r="17" fill="#FACC15" stroke="#B45309" stroke-width="2"/>
+    <circle cx="862" cy="191" r="5" fill="#FEF9C3"/>
+    <text x="728" y="191" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="900" fill="#0B2341">Player 1 Yellow LED</text>
+    <text x="728" y="211" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#B45309">(+) → D4   |   (−) 220Ω → GND</text>
+    <rect x="525" y="206" width="44" height="12" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+    <text x="547" y="202" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="900" fill="#92400E">220Ω</text>
+    <circle cx="615" cy="186" r="5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="615" cy="212" r="5" fill="#1E293B" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- 3. Red Button (Player 2) -->
+  <g filter="url(#s)">
+    <rect x="615" y="244" width="295" height="66" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+    <rect x="850" y="259" width="36" height="36" rx="7" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+    <circle cx="868" cy="277" r="11" fill="#EF4444"/>
+    <text x="728" y="271" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="900" fill="#0B2341">Player 2 Red Button</text>
+    <text x="728" y="291" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#B91C1C">D3 (INPUT_PULLUP)  |  GND</text>
+    <circle cx="615" cy="268" r="5" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="615" cy="292" r="5" fill="#1E293B" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- 4. Red LED + 220Ω -->
+  <g filter="url(#s)">
+    <rect x="615" y="324" width="295" height="66" rx="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="2"/>
+    <circle cx="868" cy="357" r="17" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+    <circle cx="862" cy="351" r="5" fill="#FCA5A5"/>
+    <text x="728" y="351" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="900" fill="#0B2341">Player 2 Red LED</text>
+    <text x="728" y="371" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#E11D48">(+) → D5   |   (−) 220Ω → GND</text>
+    <rect x="525" y="364" width="44" height="12" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+    <text x="547" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="900" fill="#92400E">220Ω</text>
+    <circle cx="615" cy="344" r="5" fill="#F43F5E" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="615" cy="370" r="5" fill="#1E293B" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- 5. Piezo Buzzer (D9) -->
+  <g filter="url(#s)">
+    <rect x="615" y="404" width="295" height="66" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+    <circle cx="868" cy="437" r="18" fill="#0F172A" stroke="#475569" stroke-width="2"/>
+    <circle cx="868" cy="437" r="6" fill="#CBD5E1"/>
+    <text x="728" y="431" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="900" fill="#0B2341">Piezo Buzzer</text>
+    <text x="728" y="451" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="800" fill="#7C3AED">(+) → D9   |   (−) → GND</text>
+    <circle cx="615" cy="425" r="5" fill="#7C3AED" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="615" cy="450" r="5" fill="#1E293B" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- CLEAN SIGNAL & GND WIRES -->
+  <!-- D2 -> Yellow Button -->
+  <path d="M 294 125 L 340 125 L 340 108 L 420 108 A 7 7 0 0 1 434 108 L 615 108" fill="none" stroke="#EAB308" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- D4 -> Yellow LED -->
+  <path d="M 294 193 L 340 193 L 340 186 L 420 186 A 7 7 0 0 1 434 186 L 615 186" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- D3 -> Red Button -->
+  <path d="M 294 269 L 420 269 A 7 7 0 0 1 434 269 L 615 268" fill="none" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- D5 -> Red LED -->
+  <path d="M 294 343 L 420 343 A 7 7 0 0 1 434 343 L 615 344" fill="none" stroke="#F43F5E" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Arduino GND -> Breadboard GND -->
+  <path d="M 294 387 L 427 387" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+  <!-- D9 -> Buzzer -->
+  <path d="M 294 425 L 420 425 A 7 7 0 0 1 434 425 L 615 425" fill="none" stroke="#7C3AED" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- GND Branches to all 5 components -->
+  <path d="M 427 134 L 615 134" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 427 212 L 525 212 M 569 212 L 615 212" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 427 292 L 615 292" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 427 370 L 525 370 M 569 370 L 615 370" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 427 450 L 615 450" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Bottom Legend -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#334155">
+    <circle cx="130" cy="524" r="5" fill="#EAB308"/>
+    <text x="142" y="528">اللاعب 1 (D2, D4)</text>
+    <circle cx="320" cy="524" r="5" fill="#EF4444"/>
+    <text x="332" y="528">اللاعب 2 (D3, D5)</text>
+    <circle cx="515" cy="524" r="5" fill="#7C3AED"/>
+    <text x="527" y="528">الطنان الصوتي (D9)</text>
+    <circle cx="715" cy="524" r="5" fill="#1E293B"/>
+    <text x="727" y="528">السالب المشترك (GND)</text>
+  </g>
+</svg>

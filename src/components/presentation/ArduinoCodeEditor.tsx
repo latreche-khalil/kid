@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, RotateCcw } from 'lucide-react';
+import { Check, Copy, Download, RotateCcw } from 'lucide-react';
+import { toast } from 'sonner';
 import { soundFx } from '../../services/sound/webAudio';
 
 interface ArduinoCodeEditorProps {
@@ -165,6 +166,8 @@ export const ArduinoCodeEditor: React.FC<ArduinoCodeEditorProps> = ({
 }) => {
   const [code, setCode] = useState<string>(initialCode);
   const [copied, setCopied] = useState<boolean>(false);
+  const [fontSizePx, setFontSizePx] = useState<number>(14);
+  const [pinnedLine, setPinnedLine] = useState<number | null>(null);
   const [cursorPos, setCursorPos] = useState<{ line: number; col: number }>({
     line: 1,
     col: 1,
@@ -176,8 +179,11 @@ export const ArduinoCodeEditor: React.FC<ArduinoCodeEditorProps> = ({
 
   useEffect(() => {
     setCode(initialCode);
+    setPinnedLine(null);
     setCursorPos({ line: 1, col: 1 });
   }, [initialCode]);
+
+  const lineHeightPx = Math.round(fontSizePx * 1.65);
 
   const lines = useMemo(() => code.split('\n'), [code]);
   const isModified = code !== initialCode;
@@ -231,50 +237,85 @@ export const ArduinoCodeEditor: React.FC<ArduinoCodeEditorProps> = ({
     soundFx.playClick();
     navigator.clipboard.writeText(code);
     setCopied(true);
+    toast.success('تم نسخ الكود بنجاح! الصقه الآن في Arduino IDE');
     setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleDownloadIno = () => {
+    soundFx.playClick();
+    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success(`تم تحميل ملف ${fileName} بنجاح!`);
   };
 
   const handleReset = () => {
     soundFx.playClick();
     setCode(initialCode);
     onCodeChange?.(initialCode);
+    toast('تم استرجاع الكود الأصلي');
   };
 
   return (
     <div
       dir="ltr"
-      className="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-soft flex flex-col font-mono"
+      className="rounded-xl overflow-hidden border border-slate-200 bg-white flex flex-col font-mono"
     >
       {/* VS Code Light+ Title & Tab Bar */}
-      <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-200 bg-[#F3F4F6] text-slate-700 select-none">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-200 bg-[#F8F7F4] text-[#0B2341] select-none">
         <div className="flex items-center gap-3 min-w-0">
           {/* Window Dots */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="w-3 h-3 rounded-full bg-[#FF5F56]" />
-            <span className="w-3 h-3 rounded-full bg-[#FFBD2E]" />
-            <span className="w-3 h-3 rounded-full bg-[#27C93F]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]" />
           </div>
 
           {/* Open File Tab */}
-          <div className="flex items-center gap-2 px-3 py-1 rounded-t-lg text-xs font-bold border-t-2 border-t-[#0EA5E9] bg-white text-slate-800 truncate">
-            <span className="text-[#0EA5E9] font-black text-[10px]">C++</span>
+          <div className="flex items-center gap-2 px-3 py-1 rounded-t-md text-xs font-bold border-t-2 border-t-[#D4A024] bg-white text-[#0B2341] truncate">
+            <span className="text-[#C8941D] font-black text-[10px]">C++</span>
             <span className="truncate">{fileName}</span>
             {isModified && (
               <span
-                className="w-2 h-2 rounded-full bg-amber-400 shrink-0"
+                className="w-2 h-2 rounded-full bg-[#D4A024] shrink-0"
                 title="تم تعديل الكود"
               />
             )}
           </div>
         </div>
 
-        {/* Editor Toolbar Actions */}
+        {/* Editor Toolbar Actions: Projector Font Size + Reset + Download + Copy */}
         <div className="flex items-center gap-1.5 shrink-0" dir="rtl">
+          <div className="inline-flex items-center rounded border border-slate-200 bg-white overflow-hidden text-[11px] font-sans font-bold">
+            <button
+              type="button"
+              onClick={() => setFontSizePx((s) => Math.max(12, s - 2))}
+              className="px-2 py-1 hover:bg-slate-100 text-[#0B2341] cursor-pointer"
+              title="تصغير خط الكود"
+            >
+              A-
+            </button>
+            <button
+              type="button"
+              onClick={() => setFontSizePx((s) => Math.min(22, s + 2))}
+              className="px-2 py-1 border-r border-slate-200 hover:bg-slate-100 text-[#0B2341] cursor-pointer"
+              title="تكبير خط الكود للـ Projector"
+            >
+              A+
+            </button>
+          </div>
+
           {isModified && (
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-sans font-bold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-sans font-bold bg-white hover:bg-slate-100 border border-slate-200 text-[#0B2341] transition-colors cursor-pointer"
               title="استرجاع الكود الأصلي"
             >
               <RotateCcw className="w-3 h-3" />
@@ -284,33 +325,59 @@ export const ArduinoCodeEditor: React.FC<ArduinoCodeEditorProps> = ({
 
           <button
             type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-[11px] font-sans font-black transition-colors"
+            onClick={handleDownloadIno}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-[#0B2341] text-[11px] font-sans font-bold transition-colors cursor-pointer"
+            title="تحميل ملف كود Arduino جاهز (.ino)"
           >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? 'تم النسخ!' : 'نسخ'}</span>
+            <Download className="w-3.5 h-3.5 text-[#C8941D]" />
+            <span className="hidden sm:inline">تحميل .ino</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="inline-flex items-center gap-1 px-3 py-1 rounded bg-[#0B2341] hover:bg-[#13345D] text-white text-[11px] font-sans font-bold transition-colors cursor-pointer"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-[#E5B43B]" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copied ? 'تم النسخ' : 'نسخ'}</span>
           </button>
         </div>
       </div>
 
-      {/* Editor Body: Line Gutter + Live Editable Highlighted Surface */}
-      <div className="relative flex h-[360px] sm:h-[390px] overflow-hidden">
-        {/* Line Numbers Gutter */}
+      {/* Editor Body: Clickable Line Gutter (for Projector Highlighting) + Live Editable Surface */}
+      <div className="relative flex h-[360px] sm:h-[400px] overflow-hidden">
+        {/* Line Numbers Gutter — Click any line number to spotlight it during class */}
         <div
           ref={gutterRef}
-          aria-hidden="true"
-          className="w-12 py-4 pr-3 pl-2 text-right text-[13px] leading-[22px] select-none overflow-hidden shrink-0 border-r bg-[#FAFAFA] border-slate-200 text-slate-400"
+          className="w-12 py-4 pr-2.5 pl-1.5 text-right select-none overflow-hidden shrink-0 border-r bg-[#FAFAFA] border-slate-200 text-slate-400"
+          style={{ fontSize: `${fontSizePx}px`, lineHeight: `${lineHeightPx}px` }}
         >
-          {lines.map((_, i) => (
-            <div
-              key={i}
-              className={`h-[22px] ${
-                cursorPos.line === i + 1 ? 'text-sky-600 font-bold' : ''
-              }`}
-            >
-              {i + 1}
-            </div>
-          ))}
+          {lines.map((_, i) => {
+            const lineNum = i + 1;
+            const isPinned = pinnedLine === lineNum;
+            const isCurrent = cursorPos.line === lineNum;
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => {
+                  soundFx.playClick();
+                  setPinnedLine((curr) => (curr === lineNum ? null : lineNum));
+                }}
+                title="اضغط لتظليل هذا السطر أثناء الشرح"
+                style={{ height: `${lineHeightPx}px` }}
+                className={`block w-full text-right pr-1 rounded-sm cursor-pointer transition-colors ${
+                  isPinned
+                    ? 'bg-[#FDF6E3] text-[#9A7214] font-black'
+                    : isCurrent
+                    ? 'text-[#0B2341] font-bold'
+                    : 'hover:text-[#0B2341]'
+                }`}
+              >
+                {lineNum}
+              </button>
+            );
+          })}
         </div>
 
         {/* Highlighted Pre + Transparent Editable Textarea Overlay */}
@@ -318,17 +385,28 @@ export const ArduinoCodeEditor: React.FC<ArduinoCodeEditorProps> = ({
           <pre
             ref={preRef}
             aria-hidden="true"
-            className="absolute inset-0 m-0 p-4 text-[13px] leading-[22px] whitespace-pre overflow-hidden pointer-events-none font-mono"
-            style={{ tabSize: 2 }}
+            className="absolute inset-0 m-0 p-4 whitespace-pre overflow-hidden pointer-events-none font-mono"
+            style={{
+              tabSize: 2,
+              fontSize: `${fontSizePx}px`,
+              lineHeight: `${lineHeightPx}px`,
+            }}
           >
             {lines.map((line, lineIdx) => {
               const tokens = tokenizeLine(line);
-              const isCurrentLine = cursorPos.line === lineIdx + 1;
+              const lineNum = lineIdx + 1;
+              const isPinned = pinnedLine === lineNum;
+              const isCurrentLine = cursorPos.line === lineNum;
               return (
                 <div
                   key={lineIdx}
-                  className={`h-[22px] -mx-4 px-4 ${
-                    isCurrentLine ? 'bg-sky-50/80' : ''
+                  style={{ height: `${lineHeightPx}px` }}
+                  className={`-mx-4 px-4 transition-colors ${
+                    isPinned
+                      ? 'bg-[#FDF6E3] border-l-3 border-l-[#D4A024]'
+                      : isCurrentLine
+                      ? 'bg-slate-50'
+                      : ''
                   }`}
                 >
                   {tokens.length === 0 ? (
@@ -358,24 +436,28 @@ export const ArduinoCodeEditor: React.FC<ArduinoCodeEditorProps> = ({
             autoComplete="off"
             autoCorrect="off"
             aria-label="محرر كود الآردوينو"
-            style={{ tabSize: 2 }}
-            className="absolute inset-0 w-full h-full m-0 p-4 text-[13px] leading-[22px] whitespace-pre overflow-auto resize-none bg-transparent text-transparent caret-slate-900 font-mono outline-none selection:bg-sky-500/25"
+            style={{
+              tabSize: 2,
+              fontSize: `${fontSizePx}px`,
+              lineHeight: `${lineHeightPx}px`,
+            }}
+            className="absolute inset-0 w-full h-full m-0 p-4 whitespace-pre overflow-auto resize-none bg-transparent text-transparent caret-[#0B2341] font-mono outline-none selection:bg-[#D4A024]/25"
           />
         </div>
       </div>
 
-      {/* Authentic VS Code Light+ Status Bar */}
-      <div className="flex items-center justify-between px-3.5 py-1 text-[11px] font-sans font-bold select-none bg-[#0EA5E9] text-white">
+      {/* Prestige Navy VS Code Status Bar */}
+      <div className="flex items-center justify-between px-3.5 py-1.5 text-[11px] font-sans font-bold select-none bg-[#0B2341] text-white/90">
         <div className="flex items-center gap-3">
-          <span>⚡ Arduino UNO R3</span>
-          <span className="hidden sm:inline opacity-90">Arduino C++ Extension</span>
+          <span className="text-[#E5B43B]">Arduino UNO R3</span>
+          <span className="hidden sm:inline text-white/60">اضغط على رقم أي سطر لتظليله أثناء الشرح</span>
         </div>
 
         <div className="flex items-center gap-3 font-mono text-[11px]">
+          {pinnedLine && <span className="text-[#E5B43B]">Highlight Ln {pinnedLine}</span>}
           <span>
             Ln {cursorPos.line}, Col {cursorPos.col}
           </span>
-          <span className="hidden sm:inline">UTF-8</span>
           <span>C++</span>
         </div>
       </div>

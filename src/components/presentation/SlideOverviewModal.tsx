@@ -1,6 +1,7 @@
 import React from 'react';
-import { Award, BookOpen, Check, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { PresentationSlide } from './types';
+import { stripEmojis } from '../common/FormattedText';
 
 interface SlideOverviewModalProps {
   isOpen: boolean;
@@ -31,22 +32,22 @@ export const SlideOverviewModal: React.FC<SlideOverviewModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 animate-lab-enter"
+      className="fixed inset-0 z-50 bg-[#0B2341]/55 flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="فهرس الشرائح"
     >
       <div
-        className="w-full max-w-3xl max-h-[82vh] bg-white rounded-[32px] border-2 border-sky-100 shadow-2xl overflow-hidden flex flex-col"
+        className="w-full max-w-2xl max-h-[82vh] bg-white rounded-xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-          <h3 className="text-lg font-black text-slate-800">شرائح الحصة</h3>
+        <div className="px-6 py-4 bg-[#0B2341] text-white flex items-center justify-between">
+          <h3 className="text-sm sm:text-base font-black">فهرس الشرائح</h3>
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-2xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600"
+            className="w-8 h-8 rounded hover:bg-white/10 flex items-center justify-center text-white/80 cursor-pointer"
             aria-label="إغلاق"
           >
             <X className="w-4 h-4" />
@@ -54,13 +55,11 @@ export const SlideOverviewModal: React.FC<SlideOverviewModalProps> = ({
         </div>
 
         <div className="p-6 overflow-y-auto space-y-6">
-          {/* Part 1 */}
-          <section className="space-y-3">
-            <div className="flex items-center gap-2 text-sm font-black text-sky-600">
-              <BookOpen className="w-4 h-4" />
-              <span>الشرح</span>
+          <section className="space-y-2.5">
+            <div className="text-[11px] font-black tracking-[0.12em] text-[#C8941D]">
+              الشرح التفاعلي
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {lessonSlides.map(({ slide, idx }) => {
                 const isCurrent = idx === currentIndex;
                 return (
@@ -71,21 +70,17 @@ export const SlideOverviewModal: React.FC<SlideOverviewModalProps> = ({
                       onSelectSlide(idx);
                       onClose();
                     }}
-                    className={`p-4 rounded-2xl border-2 text-right transition-all space-y-2 ${
+                    className={`p-3 rounded-lg border text-right transition-colors space-y-1 cursor-pointer ${
                       isCurrent
-                        ? 'bg-sky-50 border-sky-400'
-                        : 'bg-slate-50/70 border-slate-100 hover:border-sky-200 hover:bg-white'
+                        ? 'bg-[#FDF6E3] border-[#D4A024] text-[#0B2341]'
+                        : 'bg-[#F8F7F4] border-slate-200 hover:border-[#0B2341] text-[#0B2341]'
                     }`}
                   >
-                    <span
-                      className={`w-7 h-7 rounded-xl text-xs font-black font-mono flex items-center justify-center ${
-                        isCurrent ? 'bg-sky-500 text-white' : 'bg-white text-slate-600'
-                      }`}
-                    >
-                      {idx + 1}
-                    </span>
-                    <div className="text-sm font-black text-slate-800">
-                      {slide.shortLabelAr}
+                    <div className="text-[11px] font-mono font-bold text-[#C8941D]">
+                      {String(idx + 1).padStart(2, '0')}
+                    </div>
+                    <div className="text-xs font-bold">
+                      {stripEmojis(slide.shortLabelAr)}
                     </div>
                   </button>
                 );
@@ -93,13 +88,11 @@ export const SlideOverviewModal: React.FC<SlideOverviewModalProps> = ({
             </div>
           </section>
 
-          {/* Part 2 */}
-          <section className="space-y-3 pt-2 border-t border-slate-100">
-            <div className="flex items-center gap-2 text-sm font-black text-violet-600">
-              <Award className="w-4 h-4" />
-              <span>الاختبار</span>
+          <section className="space-y-2.5 pt-4 border-t border-slate-200/80">
+            <div className="text-[11px] font-black tracking-[0.12em] text-[#C8941D]">
+              الاختبار التفاعلي
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {quizSlides.map(({ slide, idx }) => {
                 const isCurrent = idx === currentIndex;
                 const isAnswered = Boolean(slide.question && answeredQuestionIds[slide.question.id]);
@@ -111,29 +104,19 @@ export const SlideOverviewModal: React.FC<SlideOverviewModalProps> = ({
                       onSelectSlide(idx);
                       onClose();
                     }}
-                    className={`p-4 rounded-2xl border-2 text-right transition-all space-y-2 ${
+                    className={`p-3 rounded-lg border text-right transition-colors space-y-1 cursor-pointer ${
                       isCurrent
-                        ? 'bg-violet-50 border-violet-400'
-                        : 'bg-slate-50/70 border-slate-100 hover:border-violet-200 hover:bg-white'
+                        ? 'bg-[#FDF6E3] border-[#D4A024] text-[#0B2341]'
+                        : 'bg-[#F8F7F4] border-slate-200 hover:border-[#0B2341] text-[#0B2341]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span
-                        className={`w-7 h-7 rounded-xl text-xs font-black font-mono flex items-center justify-center ${
-                          isCurrent ? 'bg-violet-600 text-white' : 'bg-white text-slate-600'
-                        }`}
-                      >
-                        {idx + 1}
+                      <span className="text-[11px] font-mono font-bold text-[#C8941D]">
+                        {String(idx + 1).padStart(2, '0')}
                       </span>
-                      {isAnswered && (
-                        <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center">
-                          <Check className="w-3 h-3" />
-                        </span>
-                      )}
+                      {isAnswered && <Check className="w-3.5 h-3.5 text-emerald-600" />}
                     </div>
-                    <div className="text-sm font-black text-slate-800">
-                      {slide.shortLabelAr}
-                    </div>
+                    <div className="text-xs font-bold">{stripEmojis(slide.shortLabelAr)}</div>
                   </button>
                 );
               })}

@@ -9,8 +9,8 @@ export type SlideKind =
   | 'interactive-concept'
   | 'components'
   | 'wiring'
-  | 'lab-3d'
   | 'code'
+  | 'test-troubleshoot'
   | 'quiz-intro'
   | 'quiz-question'
   | 'quiz-results';
@@ -21,6 +21,7 @@ export interface PresentationSlide {
   kind: SlideKind;
   titleAr: string;
   shortLabelAr: string;
+  sectionIndex?: number;
   questionIndex?: number;
   question?: QuizQuestion;
 }

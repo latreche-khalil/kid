@@ -6,37 +6,69 @@ interface FormattedTextProps {
 }
 
 /**
- * Renders Arabic educational prose while converting inline `code` and **bold** segments
- * cleanly without displaying raw markdown symbols.
+ * Safely strips decorative emojis using Unicode-aware regex (/u)
+ * so UTF-16 surrogate pairs are never split into broken replacement diamonds.
+ * Preserves explicit newline (\n) breaks for clean stacked classroom prose.
+ */
+export function stripEmojis(text: string): string {
+  return text
+    .replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/[ \t]*\n[ \t]*/g, '\n')
+    .trim();
+}
+
+function renderInlineTokens(line: string): React.ReactNode {
+  const parts = line.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+  return parts.map((part, index) => {
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      const code = part.slice(1, -1).trim();
+      return (
+        <code
+          key={index}
+          dir="ltr"
+          style={{ unicodeBidi: 'isolate' }}
+          className="inline px-1.5 py-[1px] mx-0.5 rounded bg-[#F1F3F6] text-[#0B2341] font-mono text-[0.86em] font-semibold"
+        >
+          {code}
+        </code>
+      );
+    }
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={index} className="font-black text-[#0B2341]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={index}>{part.replace(/`/g, '')}</React.Fragment>;
+  });
+}
+
+/**
+ * Renders clean Arabic educational prose with subtle, well-aligned inline code tokens
+ * (properly bidi-isolated so parentheses and punctuation never scramble in RTL)
+ * and crisp stacked line breaks when text contains `\n`.
  */
 export const FormattedText: React.FC<FormattedTextProps> = ({ text, className = '' }) => {
-  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+  const cleaned = stripEmojis(text);
 
-  return (
-    <span className={className}>
-      {parts.map((part, index) => {
-        if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
-          const code = part.slice(1, -1);
-          return (
-            <code
-              key={index}
-              dir="ltr"
-              className="inline-block px-1.5 py-0.5 mx-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/80 font-mono text-[0.88em] font-bold align-baseline"
-            >
-              {code}
-            </code>
-          );
-        }
-        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-          return (
-            <strong key={index} className="font-black text-[#203447]">
-              {part.slice(2, -2)}
-            </strong>
-          );
-        }
-        return <React.Fragment key={index}>{part.replace(/`/g, '')}</React.Fragment>;
-      })}
-    </span>
-  );
+  if (cleaned.includes('\n')) {
+    const lines = cleaned
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    return (
+      <span className={`block space-y-1.5 ${className}`}>
+        {lines.map((line, i) => (
+          <span key={i} className="block">
+            {renderInlineTokens(line)}
+          </span>
+        ))}
+      </span>
+    );
+  }
+
+  return <span className={className}>{renderInlineTokens(cleaned)}</span>;
 };
-

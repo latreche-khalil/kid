@@ -2,25 +2,25 @@
 
 @layer base {
   :root {
-    --kid-ink: #1E293B;
-    --kid-muted: #64748B;
-    --kid-bg: #F4F9FF;
-    --kid-sky: #0EA5E9;
-    --kid-mint: #10B981;
-    --kid-sun: #F59E0B;
-    --kid-purple: #7C3AED;
-    --kid-coral: #F97316;
+    --academy-navy: #0B2341;
+    --academy-navy-light: #13345D;
+    --academy-gold: #D4A024;
+    --academy-gold-bright: #E5B43B;
+    --academy-ivory: #F8F7F4;
+    --academy-ink: #111827;
+    --academy-muted: #526072;
   }
 
   * {
-    border-color: #E2E8F0;
+    border-color: #E5E7EB;
   }
 
   body {
     font-family: 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #F4F9FF;
-    color: #1E293B;
+    background-color: #FFFFFF;
+    color: #0B2341;
     overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
   }
 
   code, pre, .font-mono {
@@ -30,33 +30,46 @@
   }
 }
 
-/* Soft luminous elevation */
-.shadow-slide {
-  box-shadow: 0 18px 45px -16px rgba(14, 165, 233, 0.14), 0 4px 16px -4px rgba(30, 41, 59, 0.06);
+/* Prestige Academy Surfaces & Accents */
+.text-edu-gradient {
+  color: #D4A024;
 }
 
+.bg-edu-gradient {
+  background-color: #0B2341;
+}
+
+.bg-edu-dots {
+  background-color: #F8F7F4;
+}
+
+.shadow-edu-card,
+.shadow-card,
 .shadow-soft {
-  box-shadow: 0 8px 24px -8px rgba(30, 41, 59, 0.07), 0 2px 6px rgba(30, 41, 59, 0.03);
+  box-shadow: 0 2px 12px -2px rgba(11, 35, 65, 0.06), 0 1px 3px rgba(11, 35, 65, 0.04);
 }
 
-.shadow-card {
-  box-shadow: 0 8px 24px -8px rgba(30, 41, 59, 0.07), 0 2px 6px rgba(30, 41, 59, 0.03);
+.shadow-edu-hover {
+  box-shadow: 0 12px 28px -8px rgba(11, 35, 65, 0.14), 0 2px 6px rgba(11, 35, 65, 0.05);
 }
 
-.shadow-teal-glow {
-  box-shadow: 0 8px 20px -6px rgba(14, 165, 233, 0.35);
+.shadow-purple-glow {
+  box-shadow: 0 6px 18px -4px rgba(11, 35, 65, 0.22);
 }
 
-.shadow-indigo-glow {
-  box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.32);
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
 }
 
-/* Gentle sunlit page backdrop */
-.bg-kid-canvas {
-  background: linear-gradient(180deg, #F0F8FF 0%, #FAFCFF 55%, #FFFDF7 100%);
+.animate-float-gentle {
+  animation: gentleFloat 4.2s ease-in-out infinite;
 }
 
-/* Gentle slide animations (calm for kids, never jarring) */
 @keyframes labFadeUp {
   from {
     opacity: 0;
@@ -69,13 +82,13 @@
 }
 
 .animate-lab-enter {
-  animation: labFadeUp 0.25s ease-out forwards;
+  animation: labFadeUp 0.24s ease-out forwards;
 }
 
 @keyframes slideEnterForward {
   from {
     opacity: 0;
-    transform: translateX(-16px);
+    transform: translateX(-14px);
   }
   to {
     opacity: 1;
@@ -86,7 +99,7 @@
 @keyframes slideEnterBackward {
   from {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translateX(14px);
   }
   to {
     opacity: 1;
@@ -95,21 +108,20 @@
 }
 
 .animate-slide-next {
-  animation: slideEnterForward 0.26s ease-out forwards;
+  animation: slideEnterForward 0.25s ease-out forwards;
 }
 
 .animate-slide-prev {
-  animation: slideEnterBackward 0.26s ease-out forwards;
+  animation: slideEnterBackward 0.25s ease-out forwards;
 }
 
-/* Clean subtle scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -119,4 +131,33 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
+}
+
+/* Crisp Arabic PDF / Worksheet Printing */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  header,
+  footer,
+  nav,
+  button,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+  }
 }

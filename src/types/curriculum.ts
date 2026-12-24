@@ -48,6 +48,8 @@ export interface QuizQuestion {
   questionAr: string;
   codeSnippet?: string;
   difficulty?: QuizDifficulty;
+  level?: 1 | 2;
+  levelLabelAr?: string;
   options: {
     id: string;
     textAr: string;
